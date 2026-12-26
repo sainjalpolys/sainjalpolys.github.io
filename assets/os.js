@@ -203,6 +203,11 @@
     assistant: sq('url(#os-black)') + '<circle cx="50" cy="50" r="27" fill="url(#os-orb)"/>' +
       '<path d="M26 52c8-10 16 8 24-2s16 10 24 0" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>' +
       '<path d="M28 46c7 6 13-8 22 0s15-6 22 2" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.2" stroke-linecap="round"/>',
+    architecture: sq('url(#os-blue)') +
+      '<g stroke="rgba(255,255,255,.18)" stroke-width="1"><path d="M6 26H94M6 46H94M6 66H94M26 6V94M46 6V94M66 6V94"/></g>' +
+      '<g fill="#fff"><rect x="18" y="20" width="24" height="16" rx="3"/><rect x="58" y="20" width="24" height="16" rx="3"/><rect x="38" y="62" width="24" height="16" rx="3"/></g>' +
+      '<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M42 28H58M30 36V50H50V62M70 36V50H50"/></g>' +
+      '<circle cx="50" cy="50" r="3.5" fill="#ffd60a"/>',
     launchpad: sq('url(#os-dark)') + [['#ff5f57', 24, 24], ['#febc2e', 43, 24], ['#28c840', 62, 24], ['#5ac8fa', 24, 43], ['#af52de', 43, 43], ['#ff9f0a', 62, 43], ['#0a84ff', 24, 62], ['#ff375f', 43, 62], ['#30d158', 62, 62]]
       .map(function (c) { return '<rect x="' + c[1] + '" y="' + c[2] + '" width="14" height="14" rx="4" fill="' + c[0] + '"/>'; }).join(''),
     trash: '<rect x="22" y="18" width="56" height="9" rx="4.5" fill="url(#os-metal)" stroke="rgba(0,0,0,.15)"/>' +
@@ -294,6 +299,7 @@
     about:      { title: 'About Me', w: 640, h: 560, render: renderAbout },
     experience: { title: 'Experience', w: 760, h: 520, render: renderExperience },
     projects:   { title: 'Projects', w: 780, h: 580, render: renderProjects },
+    architecture: { title: 'Architecture', w: 1000, h: 660, render: renderArchitecture },
     skills:     { title: 'Skills', w: 720, h: 500, render: renderSkills },
     notes:      { title: 'Notes', w: 760, h: 540, render: renderNotes },
     music:      { title: 'Music', w: 720, h: 470, render: renderMusic },
@@ -309,8 +315,8 @@
     assistant: { label: 'Sai', run: function () { toggleSai(true); } },
     trash: { label: 'Trash', run: function () { toast('Trash is empty', 'Nothing gets thrown away here — everything ships.', 'trash'); } }
   };
-  var DOCK = ['launchpad', 'about', 'experience', 'projects', 'skills', 'notes', 'music', '|', 'terminal', 'browser', 'resume', 'mail', 'assistant', 'settings', '|', 'trash'];
-  var DESKTOP_ICONS = [['resume', 'Résumé.pdf'], ['projects', 'Projects'], ['terminal', 'Terminal'], ['browser', 'Other versions']];
+  var DOCK = ['launchpad', 'about', 'experience', 'projects', 'architecture', 'skills', 'notes', 'music', '|', 'terminal', 'browser', 'resume', 'mail', 'assistant', 'settings', '|', 'trash'];
+  var DESKTOP_ICONS = [['resume', 'Résumé.pdf'], ['architecture', 'Architecture'], ['projects', 'Projects'], ['terminal', 'Terminal'], ['browser', 'Other versions']];
   function label(id) { return SPECIAL[id] ? SPECIAL[id].label : (APPS[id].label || APPS[id].title); }
   function launch(id, opts) { if (SPECIAL[id]) SPECIAL[id].run(); else openApp(id, opts); }
 
@@ -379,6 +385,214 @@
     }
     grid();
     body.openProject = function (id) { var p = DATA.projects.filter(function (x) { return x.id === id; })[0]; if (p) detail(p); };
+  }
+
+  /* ================= Architecture: how I design systems, as diagrams ================= */
+
+  var ARCH = {
+    process: [
+      ['Understand', 'Listen before drawing. Users, business goals, constraints, volumes, deadlines — and what “done” really means.', ['Stakeholder interviews', 'Quality attributes', 'Constraints & risks']],
+      ['Model the domain', 'Find the real boundaries: who owns which data, which events matter, and where consistency is non-negotiable.', ['Context map', 'Event storming', 'Data model']],
+      ['Decide', 'List the options, weigh the trade-offs, pick one and write down why — so nobody has to re-argue it in six months.', ['Decision records (ADRs)', 'Option comparison', 'Cost estimate']],
+      ['Design', 'Turn decisions into something a team can build: services, APIs, data flows, security and what happens when things fail.', ['C4 diagrams', 'HLD / LLD', 'API contracts (OpenAPI)']],
+      ['Prove', 'De-risk the scariest part first with a spike, then build the shared foundations everything else stands on.', ['Spike / proof of concept', 'Platform building blocks', 'Load test']],
+      ['Run & evolve', 'Ship small, watch it in production, and keep the design honest as the business changes.', ['CI/CD', 'Dashboards & logs', 'Runbooks', 'Design reviews']]
+    ],
+    nodes: [
+      { k: 'users', c: 'client', x: 20, y: 222, w: 140, h: 70, t: 'Users & partners', s: 'web · portals · APIs', d: 'Customers, planners and partner systems reach the platform through web portals and REST APIs.' },
+      { k: 'edge', c: 'edge', x: 205, y: 222, w: 145, h: 70, t: 'API edge', s: 'SSO · JWT · RBAC', d: 'One front door. Single sign-on (SAML2), short-lived JWTs and role checks happen here before any service is called.' },
+      { k: 'svc1', c: 'compute', x: 405, y: 104, w: 160, h: 58, t: 'Quote service', s: 'Cloud Run · Spring Boot', d: 'Small services, each owning one part of the business and its own data. Stateless containers that scale with traffic.' },
+      { k: 'svc2', c: 'compute', x: 405, y: 200, w: 160, h: 58, t: 'Order service', s: 'Cloud Run · Spring Boot', d: 'Each service has a clear boundary and talks to others through APIs and events — never through another service’s tables.' },
+      { k: 'svc3', c: 'compute', x: 405, y: 296, w: 160, h: 58, t: 'Rate service', s: 'Cloud Run · Spring Boot', d: 'Services are deployed independently, so one team can ship without waiting for everyone else.' },
+      { k: 'db', c: 'data', x: 625, y: 104, w: 160, h: 72, t: 'PostgreSQL', s: 'write model + outbox', d: 'The source of truth. Each change and its outgoing event are saved in the same transaction (the outbox), so nothing is lost or sent twice.' },
+      { k: 'bus', c: 'msg', x: 625, y: 250, w: 160, h: 64, t: 'Pub/Sub', s: 'domain events', d: 'Pub/Sub carries domain events to everyone who cares, without the sender needing to know who they are.' },
+      { k: 'legacy', c: 'client', x: 830, y: 120, w: 150, h: 60, t: 'Legacy & partners', s: 'kept in sync', d: 'Older systems and partners are updated from the same events, so integrations don’t need special code paths.' },
+      { k: 'search', c: 'data', x: 830, y: 250, w: 150, h: 64, t: 'Elasticsearch', s: 'read models', d: 'Read models built from events: fast search, filters and aggregations without touching the transactional database.' },
+      { k: 'sched', c: 'async', x: 205, y: 420, w: 145, h: 64, t: 'Scheduler', s: 'nightly · periodic', d: 'Time-based jobs: nightly clean-ups, periodic sync and reminders.' },
+      { k: 'tasks', c: 'async', x: 405, y: 420, w: 160, h: 64, t: 'Cloud Tasks', s: 'jobs · retries', d: 'Long-running work — bulk uploads, migrations, documents — runs as background tasks with status and retry.' },
+      { k: 'platform', c: 'platform', x: 625, y: 420, w: 355, h: 64, t: 'Platform building blocks', s: 'security · persistence · caching · audit · logging · secrets', d: 'Shared modules every service uses — security, persistence, caching, audit, logging, and secrets in KMS / Secret Manager — so each new service starts from a working base.' }
+    ],
+    edges: [
+      ['M160 257H205'], ['M350 247C378 247 378 133 405 133'], ['M350 257C378 257 378 229 405 229'], ['M350 267C378 267 378 325 405 325'],
+      ['M565 133C595 133 595 140 625 140'], ['M565 229C598 229 598 160 625 160'], ['M705 176V250', 'outbox relay'],
+      ['M785 282H830'], ['M785 270C808 270 808 150 830 150'], ['M565 325C700 372 860 372 905 314', 'search queries', true],
+      ['M350 452H405'], ['M485 420V354']
+    ],
+    seq: { cols: ['Service', 'Database', 'Relay', 'Pub/Sub', 'Search indexer', 'Legacy sync'], steps: [
+      [0, 1, 'BEGIN · save order + outbox row · COMMIT'], [2, 1, 'read unpublished events', true], [2, 3, 'publish OrderCreated'],
+      [2, 1, 'mark event as sent', true], [3, 4, 'deliver event'], [3, 5, 'deliver event'], [4, 4, 'upsert document — idempotent'], [5, 5, 'update partner system']
+    ] },
+    layers: [
+      ['Edge & network', 'TLS everywhere, one API gateway, nothing else exposed'], ['Identity', 'Single sign-on with SAML2'], ['Tokens', 'Short-lived JWTs, verified on every call'],
+      ['Roles', 'RBAC, configured at runtime'], ['Fields', 'Field-level permissions'], ['Audit', 'Every change recorded']
+    ],
+    adrs: [
+      ['Transactional outbox over dual writes', 'Saving to the database and publishing an event separately meant a crash in between could lose or duplicate events.', 'Write the event to an outbox table in the same transaction; a relay publishes it afterwards.', ['No lost events', 'Consumers can replay'], ['Eventual consistency', 'Consumers must be idempotent']],
+      ['Search read models in Elasticsearch', 'Complex filters and full-text search were slowing the transactional database.', 'Build read models from events in Elasticsearch and serve search from there.', ['Fast search and aggregations', 'Database load drops'], ['Index lags by seconds', 'Needs rebuild tooling']],
+      ['Serverless containers on Cloud Run', 'A small team, spiky traffic and many services.', 'Run services on Cloud Run instead of operating a Kubernetes cluster.', ['Scales to zero', 'Far less operations work'], ['No shared memory across instances — locks and caches move to shared stores']],
+      ['Permissions configured at runtime', 'Customers needed new roles and field rules without waiting for a release.', 'Store RBAC and field-level rules as data, cached off the request path.', ['New roles without a deploy'], ['Cache invalidation and auditing become essential']],
+      ['Background tasks for long-running work', 'Bulk uploads and migrations timed out in a normal request.', 'Cloud Tasks with chunked workers, plus status and retry endpoints the screens can follow.', ['No timeouts', 'Users can follow and retry their jobs'], ['More moving parts to monitor']]
+    ],
+    hats: [['🗣️', 'Translator', 'Turns business goals into technical decisions — and explains them back in plain English.'], ['⚖️', 'Decision-maker', 'Weighs the trade-offs, picks one, and writes down why.'],
+      ['🛠️', 'Builder', 'Still writes code, especially the foundations everyone else builds on.'], ['🛡️', 'Guardian', 'Keeps security, reliability and cost in the room when deadlines get loud.'],
+      ['🌱', 'Mentor', 'Grows the team through reviews, pairing and clear standards.'], ['✍️', 'Storyteller', 'Draws the diagram and writes the doc people actually read.']],
+    toolkit: ['Whiteboard first', 'C4 model', 'Decision records', 'Event storming', 'Sequence diagrams', 'OpenAPI contracts', 'Load tests', 'Dashboards', 'AI assistants']
+  };
+
+  function renderArchitecture(body) {
+    var panes = [['How I architect', paneProcess], ['Reference architecture', paneReference], ['Events without dual writes', paneOutbox],
+      ['Long-running jobs', paneJobs], ['Security in layers', paneSecurity], ['Trade-offs I weigh', paneAdrs], ['Meet the architect', paneMe]];
+    body.innerHTML = '<div class="split arch"><nav class="side" aria-label="Architecture"><h3>Architecture</h3></nav><section class="main" aria-live="polite"></section></div>';
+    var side = $('.side', body), main = $('.main', body), anim = !motionOff();
+    panes.forEach(function (p, i) {
+      var b = el('button', 'side-item', p[0]);
+      b.addEventListener('click', function () { show(i); });
+      side.appendChild(b);
+    });
+    function show(i) {
+      $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(i === j)); });
+      main.innerHTML = ''; main.scrollTop = 0;
+      panes[i][1]();
+      stagger(main);
+    }
+    var ARROW = '<defs><marker id="arch-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>';
+    function head(eyebrow, title, intro) { main.insertAdjacentHTML('beforeend', '<p class="eyebrow">' + eyebrow + '</p><h2 class="h">' + title + '</h2><p class="meta">' + intro + '</p>'); }
+    function box(n, extra) {
+      return '<g class="an an-' + n.c + '" data-k="' + n.k + '" tabindex="0" role="button" aria-label="' + n.t + '"' + (extra || '') + '>' +
+        '<rect class="an-box" x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="12"/>' +
+        '<rect class="an-bar" x="' + n.x + '" y="' + n.y + '" width="6" height="' + n.h + '" rx="3"/>' +
+        '<text class="an-t" x="' + (n.x + 18) + '" y="' + (n.y + n.h / 2 - 3) + '">' + n.t + '</text>' +
+        '<text class="an-s" x="' + (n.x + 18) + '" y="' + (n.y + n.h / 2 + 15) + '">' + n.s + '</text></g>';
+    }
+    function dot(pathId, i, dur) { return anim ? '<circle r="4.5" class="adot"><animateMotion dur="' + (dur || 2.6) + 's" begin="' + (i * 0.35).toFixed(2) + 's" repeatCount="indefinite" rotate="auto"><mpath href="#' + pathId + '"/></animateMotion></circle>' : ''; }
+    function legend() {
+      return '<div class="arch-legend">' + [['client', 'Clients & partners'], ['edge', 'Edge & security'], ['compute', 'Services'], ['data', 'Data'], ['msg', 'Messaging'], ['async', 'Background work'], ['platform', 'Platform']]
+        .map(function (l) { return '<span class="lg lg-' + l[0] + '">' + l[1] + '</span>'; }).join('') + '</div>';
+    }
+
+    function paneProcess() {
+      head('My method', 'How I architect a solution', 'Six steps I follow on every system — big or small. Pick a step to see what happens and what it produces.');
+      var steps = ARCH.process, svg = '<svg class="arch-svg" viewBox="0 0 1000 170" role="img" aria-label="Six-step architecture process">' + ARROW +
+        '<path class="proc-line" d="M90 85H910" marker-end="url(#arch-arr)"/>';
+      steps.forEach(function (s, i) {
+        var x = 90 + i * 164;
+        svg += '<g class="proc-step" data-i="' + i + '" tabindex="0" role="button" aria-label="Step ' + (i + 1) + ': ' + s[0] + '"><circle cx="' + x + '" cy="85" r="34"/><text class="proc-n" x="' + x + '" y="93">' + (i + 1) + '</text>' +
+          '<text class="proc-l" x="' + x + '" y="150">' + s[0] + '</text></g>';
+      });
+      main.insertAdjacentHTML('beforeend', '<div class="diagram">' + svg + '</svg></div><div class="arch-detail" id="proc-detail"></div>');
+      function pick(i) {
+        $$('.proc-step', main).forEach(function (g) { g.classList.toggle('on', +g.dataset.i === i); });
+        var s = steps[i];
+        $('#proc-detail', main).innerHTML = '<b>Step ' + (i + 1) + ' · ' + s[0] + '</b><p>' + s[1] + '</p><p class="meta">What it produces</p>' + chips(s[2], 'accent');
+      }
+      $$('.proc-step', main).forEach(function (g) {
+        g.addEventListener('click', function () { pick(+g.dataset.i); });
+        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.i); } });
+      });
+      pick(0);
+      main.insertAdjacentHTML('beforeend', '<h3 class="sub">Principles behind it</h3><div class="cards3">' + DATA.principles.map(function (p) { return '<div class="card"><b>' + p[0] + '</b><p>' + p[1] + '</p></div>'; }).join('') + '</div>');
+    }
+
+    function paneReference() {
+      head('Reference architecture', 'A cloud-native logistics platform', 'The shape I use for event-driven platforms on Google Cloud. The dots are requests and events moving through it — click any box to see what it does.');
+      var svg = '<svg class="arch-svg" viewBox="0 0 1000 500" role="img" aria-label="Reference architecture diagram">' + ARROW;
+      svg += '<rect class="zone" x="388" y="88" width="196" height="282" rx="16"/><text class="zone-l" x="400" y="80">Microservices · Cloud Run</text>';
+      svg += '<rect class="zone" x="608" y="88" width="388" height="244" rx="16"/><text class="zone-l" x="620" y="80">Data & events</text>';
+      svg += '<rect class="zone" x="188" y="404" width="808" height="94" rx="16"/><text class="zone-l" x="200" y="396">Background work & shared platform</text>';
+      ARCH.edges.forEach(function (e, i) {
+        svg += '<path id="ae' + i + '" class="ae' + (e[2] ? ' dashed' : '') + '" d="' + e[0] + '" marker-end="url(#arch-arr)"/>' + dot('ae' + i, i);
+        if (e[1]) { var m = e[0].match(/M(\d+) (\d+)/) || e[0].match(/M(\d+)\s?(\d+)/); svg += '<text class="edge-l" x="' + (e[1] === 'outbox relay' ? 712 : 700) + '" y="' + (e[1] === 'outbox relay' ? 218 : 382) + '">' + e[1] + '</text>'; }
+      });
+      ARCH.nodes.forEach(function (n) { svg += box(n); });
+      main.insertAdjacentHTML('beforeend', '<div class="diagram">' + svg + '</svg></div>' + legend() + '<div class="arch-detail" id="ref-detail"><b>Click a component</b><p>Every box on the diagram explains its job.</p></div>');
+      function pick(k) {
+        var n = ARCH.nodes.filter(function (x) { return x.k === k; })[0];
+        $$('.an', main).forEach(function (g) { g.classList.toggle('on', g.dataset.k === k); });
+        $('#ref-detail', main).innerHTML = '<b>' + n.t + '</b><p>' + n.d + '</p>';
+      }
+      $$('.an', main).forEach(function (g) {
+        g.addEventListener('click', function () { pick(g.dataset.k); });
+        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.k); } });
+      });
+    }
+
+    function paneOutbox() {
+      head('Pattern', 'Events without dual writes', 'The transactional outbox: the change and its event are saved together, then published reliably. Press play to watch one order flow through.');
+      var cols = ARCH.seq.cols, steps = ARCH.seq.steps, X = function (i) { return 85 + i * 166; };
+      var svg = '<svg class="arch-svg" viewBox="0 0 1000 480" role="img" aria-label="Outbox sequence diagram">' + ARROW;
+      cols.forEach(function (c, i) {
+        svg += '<line class="life" x1="' + X(i) + '" y1="62" x2="' + X(i) + '" y2="470"/>' +
+          '<g class="an an-' + ['compute', 'data', 'msg', 'msg', 'data', 'client'][i] + '"><rect class="an-box" x="' + (X(i) - 70) + '" y="14" width="140" height="46" rx="10"/><text class="an-t center" x="' + X(i) + '" y="42">' + c + '</text></g>';
+      });
+      steps.forEach(function (s, i) {
+        var y = 100 + i * 46, a = X(s[0]), b = X(s[1]), cls = 'seq-step' + (s[3] ? ' dashed' : '');
+        if (a === b) svg += '<g class="' + cls + '" style="--i:' + i + '"><path class="ae" d="M' + a + ' ' + (y - 8) + 'h46v18h-40" marker-end="url(#arch-arr)"/><text class="seq-l" x="' + (a + 54) + '" y="' + (y + 4) + '">' + (i + 1) + '. ' + s[2] + '</text></g>';
+        else svg += '<g class="' + cls + '" style="--i:' + i + '"><path class="ae" d="M' + a + ' ' + y + 'H' + (b + (b > a ? -6 : 6)) + '" marker-end="url(#arch-arr)"/><text class="seq-l" x="' + ((a + b) / 2) + '" y="' + (y - 8) + '" text-anchor="middle">' + (i + 1) + '. ' + s[2] + '</text></g>';
+      });
+      main.insertAdjacentHTML('beforeend', '<div class="row"><button class="btn primary" id="seq-play">▶ Play the flow</button></div><div class="diagram seq">' + svg + '</svg></div>' +
+        '<div class="cards3"><div class="card"><b>Why</b><p>Saving and publishing separately means a crash in between loses or duplicates events.</p></div>' +
+        '<div class="card"><b>How</b><p>One transaction writes the order and an outbox row. A relay publishes it, then marks it sent.</p></div>' +
+        '<div class="card"><b>Rule for consumers</b><p>Every consumer is idempotent — receiving the same event twice changes nothing.</p></div></div>');
+      var dia = $('.seq', main);
+      function play() { dia.classList.remove('playing', 'shown'); void dia.offsetWidth; dia.classList.add(anim ? 'playing' : 'shown'); }
+      $('#seq-play', main).addEventListener('click', play);
+      if (!anim) dia.classList.add('shown'); else setTimeout(play, 250);
+    }
+
+    function paneJobs() {
+      head('Pattern', 'Long-running jobs people can follow', 'Bulk uploads and migrations don’t fit in one request. They become background tasks with progress, status and retry.');
+      var n = [
+        { k: 'u', c: 'client', x: 20, y: 90, w: 150, h: 64, t: 'User / screen', s: 'starts an upload' },
+        { k: 'a', c: 'edge', x: 215, y: 90, w: 150, h: 64, t: 'API', s: 'validates · creates task' },
+        { k: 'q', c: 'async', x: 410, y: 90, w: 150, h: 64, t: 'Cloud Tasks', s: 'queue · rate limits' },
+        { k: 'w', c: 'compute', x: 605, y: 90, w: 160, h: 64, t: 'Worker', s: 'processes in chunks' },
+        { k: 's', c: 'data', x: 810, y: 90, w: 170, h: 64, t: 'Task status', s: 'progress · errors' }
+      ];
+      var svg = '<svg class="arch-svg" viewBox="0 0 1000 280" role="img" aria-label="Background job flow">' + ARROW;
+      var paths = ['M170 122H215', 'M365 122H410', 'M560 122H605', 'M765 122H810', 'M685 154C685 230 485 230 485 160', 'M895 154C895 260 95 260 95 160'];
+      paths.forEach(function (d, i) { svg += '<path id="aj' + i + '" class="ae' + (i > 3 ? ' dashed' : '') + '" d="' + d + '" marker-end="url(#arch-arr)"/>' + dot('aj' + i, i, i > 3 ? 3.4 : 2); });
+      svg += '<text class="edge-l" x="585" y="214" text-anchor="middle">retry with back-off</text><text class="edge-l" x="495" y="268" text-anchor="middle">screen polls status · user can retry</text>';
+      n.forEach(function (x) { svg += box(x); });
+      main.insertAdjacentHTML('beforeend', '<div class="diagram">' + svg + '</svg></div><ul class="ticks">' +
+        ['The request returns at once with a task id — no timeouts.', 'Workers process in chunks inside their own transactions, so one bad row doesn’t sink the batch.', 'A status endpoint lets the screen show progress and the errors per row.', 'Failed work can be retried by the system with back-off, or by the user with one click.']
+          .map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>');
+    }
+
+    function paneSecurity() {
+      head('Security', 'Security in layers', 'No single check protects everything. Each layer assumes the one outside it might fail.');
+      var L = ARCH.layers, svg = '<svg class="arch-svg" viewBox="0 0 1000 430" role="img" aria-label="Layered security diagram">';
+      L.forEach(function (l, i) {
+        var pad = i * 52, x = 40 + pad, y = 10 + i * 34, w = 920 - pad * 2, h = 410 - i * 68;
+        svg += '<g class="layer" style="--i:' + i + '" tabindex="0"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (26 - i * 2) + '"/>' +
+          '<text class="layer-t" x="' + (x + 20) + '" y="' + (y + 24) + '">' + l[0] + '</text><text class="layer-s" x="' + (x + w - 20) + '" y="' + (y + 24) + '" text-anchor="end">' + l[1] + '</text></g>';
+      });
+      svg += '<text class="core" x="500" y="232" text-anchor="middle">🔒 Your data</text>';
+      main.insertAdjacentHTML('beforeend', '<div class="diagram">' + svg + '</svg></div><div class="cards3">' +
+        '<div class="card"><b>Least privilege</b><p>Services and people get only what they need, and roles can change without a release.</p></div>' +
+        '<div class="card"><b>Secrets out of code</b><p>Keys live in KMS and Secret Manager, never in a repository or a config file.</p></div>' +
+        '<div class="card"><b>Trust, but record</b><p>Every change is audited with who, what and when, in words a person can read.</p></div></div>');
+    }
+
+    function paneAdrs() {
+      head('Decisions', 'Trade-offs I weigh', 'Architecture is choosing what to give up. These are the kind of decisions I make and write down as decision records.');
+      main.insertAdjacentHTML('beforeend', '<div class="adr-list">' + ARCH.adrs.map(function (a, i) {
+        return '<article class="adr"><header><span class="adr-n">ADR-' + ('0' + (i + 1)).slice(-2) + '</span><b>' + a[0] + '</b><span class="adr-state">Accepted</span></header>' +
+          '<dl><dt>Context</dt><dd>' + a[1] + '</dd><dt>Decision</dt><dd>' + a[2] + '</dd><dt>Consequences</dt><dd>' +
+          a[3].map(function (p) { return '<span class="pro">+ ' + p + '</span>'; }).join('') + a[4].map(function (c) { return '<span class="con">− ' + c + '</span>'; }).join('') + '</dd></dl></article>';
+      }).join('') + '</div>');
+    }
+
+    function paneMe() {
+      head('Meet the architect', 'What a solution architect looks like', 'Mostly like someone standing at a whiteboard asking “and what happens when this fails?” Here’s mine, annotated.');
+      main.insertAdjacentHTML('beforeend', '<div class="me-anno"><div class="me-photo"><img src="' + DATA.portrait + '" alt="' + DATA.name + '" width="720" height="900">' +
+        [['3%', '40%', '🧠', 'Brain: 50% math · 50% english'], ['27%', '44%', '👀', 'Eyes on the whole system, not just the next ticket'], ['42%', '42%', '💬', 'Explains trade-offs in plain English'], ['74%', '55%', '🎨', 'Colourful ideas, structured systems']]
+          .map(function (c, i) { return '<span class="pin" style="top:' + c[0] + ';left:' + c[1] + ';--i:' + i + '"></span><span class="callout" style="top:' + c[0] + ';--i:' + i + '"><i>' + c[2] + '</i>' + c[3] + '</span>'; }).join('') +
+        '</div></div><h3 class="sub">The hats I wear</h3><div class="hats">' + ARCH.hats.map(function (h) { return '<div class="card"><span class="hat">' + h[0] + '</span><b>' + h[1] + '</b><p>' + h[2] + '</p></div>'; }).join('') +
+        '</div><h3 class="sub">The toolkit</h3>' + chips(ARCH.toolkit, 'accent'));
+    }
+
+    show(0);
+    body.showPane = function (name) { var i = panes.map(function (p) { return p[0]; }).indexOf(name); if (i >= 0) show(i); };
   }
 
   function renderSkills(body) {
@@ -855,7 +1069,7 @@
 
   var allSkills = [];
   DATA.skills.forEach(function (s) { s.groups.forEach(function (g) { g[1].forEach(function (k) { allSkills.push([k, s.name]); }); }); });
-  var APP_WORDS = { about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
+  var APP_WORDS = { architecture: 'architecture', architect: 'architecture', diagrams: 'architecture', diagram: 'architecture', about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
 
   function answer(raw) {
     var q = (raw || '').toLowerCase().replace(/[?!.]/g, ' ').trim();

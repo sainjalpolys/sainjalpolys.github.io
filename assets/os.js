@@ -1,4 +1,5 @@
-/* Sainjal OS — window manager, dock, spotlight and apps. Content lives in DATA below. */
+/* Sainjal OS — window manager, dock, spotlight and apps. Content lives in DATA below.
+   Public portfolio: no client names, internal codenames, phone numbers or other private details. */
 (function () {
   'use strict';
 
@@ -7,6 +8,8 @@
   var DATA = {
     name: 'Sainjal Poly',
     role: 'Solution Architect',
+    photo: 'assets/img/me/avatar-512.jpg',
+    portrait: 'assets/img/me/portrait-720.jpg',
     tagline: 'I build the software that <em>moves the world’s cargo.</em>',
     location: 'Ernakulam, Kerala, India',
     email: 'sainjalpoly123@gmail.com',
@@ -14,62 +17,84 @@
     github: 'https://github.com/sainjalpolys',
     resume: 'attachments/Sainjal_Poly_Resume.pdf',
     summary: 'Solution Architect with 8+ years building distributed, event-driven systems for global logistics, strong in data structures, algorithms and system design. I turn ambiguous requirements into clear designs — architecture, APIs, data models, integrations and infrastructure — defend trade-offs on performance, security, reliability and cost, and stay hands-on in Java and Spring Boot on GCP while leading the team.',
-    focus: ['Backend Engineering', 'Distributed Systems', 'System Design', 'Microservices', 'Event-Driven', 'Cloud-Native'],
+    focus: ['Backend Engineering', 'Distributed Systems', 'System Design', 'Microservices', 'Event-Driven', 'Cloud-Native', 'AI-assisted Engineering'],
     stats: [['8+', 'years in enterprise backend'], ['2', 'platforms built end to end'], ['10+', 'frameworks developed'], ['15+', 'partner integrations']],
+    whatIDo: [
+      ['Design', 'Turn fuzzy requirements into clear architecture: service boundaries, APIs, data models, integrations and the trade-offs behind them — written up as design docs people actually read.'],
+      ['Build', 'Stay hands-on in Java 25 and Spring Boot 4 on Google Cloud: the shared frameworks, the tricky engines, and the bits everyone else builds on.'],
+      ['Lead', 'Set the engineering bar with standards, reviews and CI/CD, mentor the team, and own platforms end to end — from first design to production.']
+    ],
+    facts: [['Based in', 'Ernakulam, Kerala · works remotely with teams in Europe'], ['Company', 'Rappit · since June 2018'], ['Education', 'B.Tech Computer Science & Engineering, FISAT (M G University), GPA 8.50/10'], ['Domain', 'Global container logistics: rates, quotes, orders, planning, fleet, invoicing'], ['Exploring', 'GenAI, LLM agents and AI-assisted engineering']],
     voyage: [
-      { when: '2014', title: 'Set sail', place: 'FISAT · M G University', text: 'B.Tech in Computer Science & Engineering, GPA 8.50/10. Best subjects: English and Math.' },
-      { when: 'May 2017', title: 'First harbour · TCS', place: 'Software Intern · TCS, Kochi', text: 'Built a cross-browser Selenium tool that captures any element’s locators.' },
-      { when: 'Jun 2018', title: 'Associate Software Engineer', place: 'Rappit · Remote', text: 'Java, Spring and my first enterprise logistics platform.' },
-      { when: 'Jan 2020', title: 'Software Engineer', place: 'Rappit · Remote', text: 'Data structures, algorithms and the core framework every module runs on.' },
-      { when: 'Jan 2022', title: 'Team Lead', place: 'Rappit · Remote', text: 'Leading the team that ships it — Core Java, delivery and code reviews.' },
-      { when: 'Jan 2023', title: 'Technical Lead', place: 'Rappit · Remote', text: 'Owning platforms end to end: design, integrations, CI/CD and performance.' },
-      { when: 'Jan 2024 — now', title: 'Associate Solution Architect', place: 'Rappit · Remote', text: 'Architecture, solution design and cloud-native platforms on Google Cloud.' }
+      { when: '2014 – 2018', title: 'Set sail', place: 'FISAT · M G University', text: 'B.Tech in Computer Science & Engineering, GPA 8.50/10. Best subjects: English and Math — which still shows in how I work.', points: ['Data structures, algorithms and software engineering foundations', 'Final-year projects in automation and testing'] },
+      { when: '2017', title: 'First harbour · TCS', place: 'Software Intern · TCS, Kochi', text: 'Built a cross-browser Selenium tool that captures the locators of any element on a page, so testers could write automation faster.', points: ['Selenium WebDriver across browsers', 'First taste of building tools other engineers use'] },
+      { when: 'Jun 2018', title: 'Associate Software Engineer', place: 'Rappit · Remote', text: 'Java, Spring and my first enterprise logistics platform — learning the domain from master data to invoicing.', points: ['Java, Spring, Hibernate and SQL in production', 'Feature work across procurement, sales and operations modules'] },
+      { when: 'Jan 2020', title: 'Software Engineer', place: 'Rappit · Remote', text: 'Data structures, algorithms and the core framework every module runs on.', points: ['Core framework: search and sort, attachments, caching, ACL, record locking', 'Job engine, expiry processing and dashboards', 'Search scaled out with Apache Solr sharding and caching'] },
+      { when: 'Jan 2022', title: 'Team Lead', place: 'Rappit · Remote', text: 'Leading the team that ships it — Core Java, delivery and code reviews.', points: ['Quotation and business-rules engine for procurement, sales and tenders', 'Partner integrations for route planning, carrier booking, tracking and documents', 'Code reviews and delivery planning'] },
+      { when: 'Jan 2023', title: 'Technical Lead', place: 'Rappit · Remote', text: 'Owning a transport management platform end to end: design, integrations, CI/CD and performance.', points: ['Five business domains: procurement, sales, operations, finance, customer portals', 'Bill of Lading and customer portals', 'Jenkins CI/CD and performance tuning'] },
+      { when: 'Jan 2024 — now', title: 'Associate Solution Architect', place: 'Rappit · Remote', text: 'Architecture, solution design and a cloud-native logistics platform on Google Cloud — microservices, events and the shared building blocks they run on.', points: ['Shared platform framework used by every microservice', 'Event-driven integration, search read models, dynamic security', 'Design docs, architecture reviews and engineering standards'] }
     ],
     nextPort: 'Next port: GenAI & LLM apps — where agents and automation fit inside dependable enterprise systems.',
     projects: [
       {
-        id: 'omega', name: 'OMEGA', sub: 'Enterprise Logistics & TMS Platform', status: 'ongoing', role: 'Solution Architect',
-        where: 'Hoyer, Germany', stack: ['Java 25', 'Spring Boot 4', 'PostgreSQL', 'Elasticsearch', 'GCP'],
-        blurb: 'A cloud-native platform for planning, pricing and tracking container movements — microservices, event-driven, built for scale.',
+        id: 'cloud', name: 'Logistics Cloud Platform', sub: 'Cloud-native logistics & TMS platform', status: 'ongoing', role: 'Solution Architect',
+        where: 'Global logistics provider · Europe', stack: ['Java 25', 'Spring Boot 4', 'PostgreSQL', 'Elasticsearch', 'GCP', 'Angular'],
+        blurb: 'A modern platform for planning, pricing and tracking container movements — microservices, event-driven, built for scale on Google Cloud.',
         flow: [['Web & partners', 'portals · REST APIs'], ['Edge', 'SAML2 SSO · JWT · RBAC'], ['Microservices', 'Cloud Run · Spring Boot'], ['Outbox', 'Pub/Sub async events'], ['Read / write', 'PostgreSQL · Elasticsearch']],
         points: [
-          'Architected the shared platform framework of 8 reusable modules (security, persistence, search, streaming, caching, audit) used across OMEGA’s microservices.',
-          'Designed event-driven integration with the Transactional Outbox pattern over GCP Pub/Sub, eliminating dual-write inconsistency and decoupling services.',
+          'Architected the shared platform framework of reusable modules — security, persistence, search, streaming, caching and audit — that every microservice builds on.',
+          'Designed event-driven integration with the Transactional Outbox pattern over GCP Pub/Sub, removing dual-write inconsistency and decoupling services.',
           'Built a CQRS-style read path on Elasticsearch (outbox-fed index sync, bulk indexing, aggregations) that keeps search traffic off the transactional database.',
-          'Architected a fully dynamic RBAC and field-level authorization engine, configured at runtime and served from cache-aside key-value caches off the request path.',
+          'Architected a fully dynamic RBAC and field-level authorization engine, configured at runtime and served from cache-aside caches off the request path.',
           'Designing cost calculation and route optimisation for multi-leg container moves, modelling legs, modes and tariffs as a weighted graph.',
-          'Engineered async and batch processing on Cloud Tasks and Cloud Scheduler with custom transaction managers for bulk uploads, jobs and data migration.',
-          'Set the engineering bar: HLD / LLD design docs, architecture and code reviews, and GitHub Actions CI/CD across 5 environments with code-quality gates.'
+          'Engineered async and batch processing on Cloud Tasks and Cloud Scheduler — bulk uploads, jobs, data migration — with status and retry so screens can follow long-running work.',
+          'Set the engineering bar: HLD / LLD design docs, architecture and code reviews, and GitHub Actions CI/CD across five environments with code-quality gates.'
         ]
       },
       {
-        id: 'nils', name: 'NILS', sub: 'Newport Integrated Logistic System', status: 'done', role: 'Technical Lead',
-        where: 'Newport, Netherlands', stack: ['Java', 'Hibernate', 'MSSQL', 'Apache Solr', 'Jenkins'],
+        id: 'tms', name: 'Integrated TMS', sub: 'Transport management, quote to invoice', status: 'done', role: 'Technical Lead',
+        where: 'Container logistics company · Europe', stack: ['Java', 'Hibernate', 'MSSQL', 'Apache Solr', 'Jenkins'],
         blurb: 'One system for procurement, sales, operations, finance and customer portals — from the first quote to the final invoice.',
         points: [
-          'Owned the TMS end to end across 5 business domains (Procurement, Sales, Operations, Finance, Customer Portals) for global container movements.',
+          'Owned the TMS end to end across five business domains — procurement, sales, operations, finance and customer portals — for global container movements.',
           'Designed the core framework: search and sort, attachments, caching, ACL, record locking, job engine, expiry processor and dashboards.',
-          'Built the quotation and pricing engine for Procurement, Sales and Tender, plus route suggestions through Cofano.',
-          'Integrated 5+ partner systems (Cofano, TAT/TPT, BCApp, DMS, INTTRA) and shipped the Bill of Lading and Customer portals.',
-          'Scaled search horizontally with Solr sharding and Memcached caching; automated delivery with Jenkins CI/CD.'
+          'Built the quotation and pricing engine for procurement, sales and tenders, including route suggestions.',
+          'Integrated 5+ partner systems — route planning, carrier booking, tracking, document management and booking platforms — and shipped the Bill of Lading and customer portals.',
+          'Scaled search horizontally with Solr sharding and caching; automated delivery with Jenkins CI/CD.'
         ]
       }
     ],
+    /* Engineering highlights: the kinds of systems designed and built, described without client specifics. */
+    highlights: [
+      ['Platform building blocks', 'Shared modules for security, persistence, search, streaming, caching and audit, plus shared Angular packages — so each new service starts from a working base.'],
+      ['Events without dual writes', 'Transactional outbox feeding Pub/Sub, keeping search indexes and older systems in sync without losing or duplicating changes.'],
+      ['Search that scales', 'CQRS read models on Elasticsearch with bulk indexing and aggregations; earlier, Solr sharding for fast-growing data.'],
+      ['Security by configuration', 'Runtime-configurable roles and field-level permissions, SAML2 single sign-on, JWT and secrets kept in KMS and Secret Manager.'],
+      ['Pricing & routing engines', 'Cost calculation and route optimisation for multi-leg moves as a weighted graph; quotation and business-rules engines for sales and procurement.'],
+      ['Rates & currencies', 'Normalising rate agreements into searchable rate lines, and a shared exchange-rate library for consistent currency conversion.'],
+      ['Long-running work', 'Cloud Tasks and Scheduler pipelines for bulk uploads and migrations, with status and retry endpoints so users can follow and recover their jobs.'],
+      ['Real-time collaboration', 'A notification hub with server-sent events, plus edit leases and optimistic concurrency so two people don’t overwrite each other.'],
+      ['Audit you can read', 'Change-set based audit logging with human-readable record labels, so “who changed what” has a clear answer.'],
+      ['Documents on demand', 'A document generation service for offers, quotations and business documents.'],
+      ['AI-assisted engineering', 'Coding-standard and review skills for AI coding assistants, so the whole team gets consistent, standards-aware help.'],
+      ['Design docs & standards', 'Software design documents, architecture reviews, coding standards and pre-PR review checklists.']
+    ],
     skills: [
-      { id: 'design', name: 'System Design', note: 'Leading designs since 2022', groups: [['', ['HLD', 'LLD', 'Scalability', 'High availability', 'Caching', 'Fault tolerance', 'Sharding', 'Async processing', 'API design']]] },
-      { id: 'dist', name: 'Distributed Systems', note: 'Event-driven by default', groups: [['', ['Event-driven', 'Transactional outbox', 'Pub/Sub', 'CQRS', 'Saga', 'Eventual consistency', 'Concurrency', 'Microservices']]] },
-      { id: 'dsa', name: 'Data Structures & Algorithms', note: 'Left brain at work', groups: [['', ['Time complexity', 'Space complexity', 'Big-O analysis', 'Hashing', 'Trees & graphs', 'BFS / DFS', 'Binary search', 'Heaps']]] },
-      { id: 'soft', name: 'Software Design', note: 'Patterns that age well', groups: [['', ['OOP & SOLID', 'Design patterns', 'AOP', 'Domain-driven design']]] },
+      { id: 'design', name: 'System Design', note: 'Leading designs since 2022', groups: [['', ['HLD', 'LLD', 'Scalability', 'High availability', 'Caching', 'Fault tolerance', 'Sharding', 'Async processing', 'API design', 'Data modelling']]] },
+      { id: 'dist', name: 'Distributed Systems', note: 'Event-driven by default', groups: [['', ['Event-driven', 'Transactional outbox', 'Pub/Sub', 'CQRS', 'Saga', 'Eventual consistency', 'Concurrency', 'Optimistic locking', 'Microservices', 'Server-sent events']]] },
+      { id: 'dsa', name: 'Data Structures & Algorithms', note: 'Left brain at work', groups: [['', ['Time complexity', 'Space complexity', 'Big-O analysis', 'Hashing', 'Trees & graphs', 'BFS / DFS', 'Shortest paths', 'Binary search', 'Heaps']]] },
+      { id: 'soft', name: 'Software Design', note: 'Patterns that age well', groups: [['', ['OOP & SOLID', 'Design patterns', 'AOP', 'Domain-driven design', 'Clean layering']]] },
       { id: 'stack', name: 'Tech Stack', note: 'Daily since 2018', groups: [
-        ['lang', ['Java 25', 'SQL']],
+        ['lang', ['Java 25', 'SQL', 'TypeScript', 'JavaScript', 'Python']],
         ['backend', ['Spring Boot 4', 'Spring Security', 'Spring Data JPA', 'Hibernate', 'OpenFeign', 'REST', 'OpenAPI']],
-        ['gcp', ['Cloud Run', 'Pub/Sub', 'Cloud Tasks', 'Cloud Scheduler', 'Secret Manager', 'KMS', 'Cloud Logging']],
+        ['frontend', ['Angular', 'Micro-frontends (Native Federation)']],
+        ['gcp', ['Cloud Run', 'Pub/Sub', 'Cloud Tasks', 'Cloud Scheduler', 'Secret Manager', 'KMS', 'Cloud Logging', 'Cloud Storage', 'BigQuery']],
         ['data', ['PostgreSQL', 'MSSQL', 'Elasticsearch', 'Apache Solr', 'Redis', 'Memcached']],
-        ['infra', ['Docker', 'GitHub Actions', 'GitLab CI', 'Jenkins', 'Maven', 'Git']],
-        ['security', ['RBAC', 'SAML2 SSO', 'JWT', 'KMS']]
+        ['infra', ['Docker', 'Kubernetes', 'GitHub Actions', 'GitLab CI', 'Jenkins', 'Maven', 'Git']],
+        ['security', ['RBAC', 'Field-level authorization', 'SAML2 SSO', 'JWT', 'KMS']]
       ] },
-      { id: 'lead', name: 'Leadership', note: 'Design docs people read', groups: [['', ['Tech leadership', 'Design docs & RFCs', 'Code reviews', 'Mentoring', 'Ownership']]] },
-      { id: 'next', name: 'AI & What’s Next', note: 'The next port', groups: [['', ['GenAI & LLMs', 'Python', 'OpenCV', 'Selenium', 'JavaScript']]] }
+      { id: 'lead', name: 'Leadership', note: 'Design docs people read', groups: [['', ['Tech leadership', 'Design docs & RFCs', 'Architecture reviews', 'Code reviews', 'Engineering standards', 'Mentoring', 'Ownership']]] },
+      { id: 'ai', name: 'AI & What’s Next', note: 'The next port', groups: [['', ['GenAI & LLMs', 'AI coding assistants', 'Prompt & skill design', 'Python', 'OpenCV', 'Selenium']]] }
     ],
     principles: [
       ['Complexity should be managed, not passed to the user.', 'Simple outside, smart inside.'],
@@ -84,7 +109,6 @@
     versionLabels: { v1: 'The original — photo & Bootstrap', v2: 'Editorial — serif & circuits', v3: 'System — boot screen & HUD', v4: 'Cargo — 3D port & a game', v5: 'Desktop — the one you are in' }
   };
 
-
   /* ================= Helpers ================= */
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -93,6 +117,7 @@
   var mobileQuery = window.matchMedia('(max-width: 767px)');
   var lightQuery = window.matchMedia('(prefers-color-scheme: light)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function motionOff() { return reduceMotion.matches || root.classList.contains('calm'); }
   function isMobile() { return mobileQuery.matches; }
   function store(kind) {
     return {
@@ -107,6 +132,13 @@
     if (cls) n.className = cls;
     if (html != null) n.innerHTML = html;
     return n;
+  }
+  /* Content slides in, item by item, when a view appears. */
+  function stagger(container) {
+    if (motionOff()) return;
+    Array.prototype.slice.call(container.children, 0, 14).forEach(function (c, i) {
+      c.classList.remove('rise'); void c.offsetWidth; c.style.setProperty('--i', i); c.classList.add('rise');
+    });
   }
   function chips(list, extra) { return '<ul class="chips' + (extra ? ' ' + extra : '') + '">' + list.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>'; }
   function currentVersion() { var m = location.pathname.match(/\/(v\d+)\//); return m ? m[1] : ''; }
@@ -139,8 +171,8 @@
   var GLOSS = '<rect x="6" y="6" width="88" height="88" rx="20" fill="url(#os-gloss)"/><rect x="6.4" y="6.4" width="87.2" height="87.2" rx="19.6" fill="none" stroke="rgba(0,0,0,.14)" stroke-width=".8"/>';
   var BAND = 'M6 32V26A20 20 0 0 1 26 6H74A20 20 0 0 1 94 26V32Z';
   var ICONS = {
-    about: sq('url(#os-light)') + '<circle cx="50" cy="42" r="23" fill="url(#os-avatar)"/><circle cx="50" cy="35" r="8.5" fill="#fff"/>' +
-      '<path d="M34.5 57.5q0-13 15.5-13t15.5 13a23 23 0 0 1-31 0z" fill="#fff"/>' +
+    about: sq('url(#os-light)') + '<clipPath id="os-face"><circle cx="50" cy="42" r="23"/></clipPath>' +
+      '<circle cx="50" cy="42" r="24.5" fill="url(#os-avatar)"/><image href="assets/img/me/avatar-192.jpg" x="27" y="19" width="46" height="46" clip-path="url(#os-face)" preserveAspectRatio="xMidYMid slice"/>' +
       '<rect x="29" y="71" width="42" height="4.5" rx="2.25" fill="#a9acb6"/><rect x="36" y="79.5" width="28" height="3.5" rx="1.75" fill="#cbcdd4"/>',
     experience: sq('url(#os-white)') + '<path d="' + BAND + '" fill="url(#os-red)"/>' +
       '<text x="50" y="25" text-anchor="middle" font-family="' + FONT + '" font-size="12.5" font-weight="700" letter-spacing="1.5" fill="#fff">JUN</text>' +
@@ -183,12 +215,13 @@
 
   /* ================= Settings (appearance, accent, wallpaper, dock) ================= */
 
-  var WALLS = [['harbour', 'Harbour · 4K'], ['interchange', 'Interchange · 4K'], ['circuit', 'Circuit · 4K'], ['structure', 'Structure · 4K'], ['containers', 'Containers'],
-    ['night-port', 'Night Port'], ['tide', 'Tide'], ['dunes', 'Dunes'], ['dusk', 'Dusk']];
+  var WALLS = [['valley-dawn', 'Valley · Dawn'], ['valley-night', 'Valley · Night'], ['glass', 'Glass Flow'], ['horizon', 'Horizon'], ['aurora', 'Aurora'],
+    ['night-port', 'Night Port'], ['tide', 'Tide'], ['dunes', 'Dunes'], ['dusk', 'Dusk'],
+    ['harbour', 'Harbour · 4K photo'], ['interchange', 'Interchange · 4K photo'], ['circuit', 'Circuit · 4K photo'], ['structure', 'Structure · 4K photo'], ['containers', 'Containers · photo']];
   var ACCENTS = [['#0a84ff', 'Blue'], ['#bf5af2', 'Purple'], ['#ff375f', 'Pink'], ['#ff453a', 'Red'], ['#ff9f0a', 'Orange'], ['#30d158', 'Green'], ['#8e8e93', 'Graphite']];
   var settings = {
     theme: local.get('os-theme') || 'auto',
-    wall: local.get('os-wall') || 'harbour',
+    wall: local.get('os-wall') || 'valley-dawn',
     accent: local.get('os-accent') || '#0a84ff',
     dockSize: +(local.get('os-dock-size') || 56),
     magnify: local.get('os-magnify') !== 'off'
@@ -214,12 +247,40 @@
   }
   function resetSettings() {
     ['os-theme', 'os-wall', 'os-accent', 'os-dock-size', 'os-magnify'].forEach(local.del);
-    settings = { theme: 'auto', wall: 'harbour', accent: '#0a84ff', dockSize: 56, magnify: true };
-    setAccent(settings.accent); setWall('harbour'); applyTheme(); fitDock();
+    settings = { theme: 'auto', wall: 'valley-dawn', accent: '#0a84ff', dockSize: 56, magnify: true };
+    setAccent(settings.accent); setWall('valley-dawn'); applyTheme(); fitDock();
   }
   function toggleFullscreen() {
     if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen().catch(function () { toast('Full screen', 'Your browser blocked full screen here.', 'settings'); }); }
     else document.exitFullscreen();
+  }
+
+  /* Comfort & accessibility preferences: each is a root class or a screen overlay, saved locally. */
+  var PREF_KEYS = { dnd: 'os-dnd', nightShift: 'os-night', calm: 'os-calm', solid: 'os-solid', bigText: 'os-bigtext', dockHide: 'os-dockhide' };
+  var prefs = {};
+  Object.keys(PREF_KEYS).forEach(function (k) { prefs[k] = local.get(PREF_KEYS[k]) === 'on'; });
+  prefs.brightness = +(local.get('os-brightness') || 1);
+  function applyPrefs() {
+    root.classList.toggle('calm', prefs.calm);
+    root.classList.toggle('solid', prefs.solid);
+    root.classList.toggle('big-text', prefs.bigText);
+    root.classList.toggle('dock-hide', prefs.dockHide);
+    root.classList.toggle('night-shift', prefs.nightShift);
+    root.style.setProperty('--dim', (1 - prefs.brightness) * 0.75);
+  }
+  function setPref(k, v) {
+    prefs[k] = v;
+    if (k === 'brightness') local.set('os-brightness', v); else local.set(PREF_KEYS[k], v ? 'on' : 'off');
+    applyPrefs(); emit('settings');
+  }
+  function clearSiteData() {
+    Object.keys(PREF_KEYS).forEach(function (k) { local.del(PREF_KEYS[k]); });
+    ['os-brightness', 'os-fs', 'os-widgets'].forEach(local.del);
+    ['os-booted', 'os-weather', 'os-reopen'].forEach(session.del);
+    Object.keys(PREF_KEYS).forEach(function (k) { prefs[k] = false; });
+    prefs.brightness = 1;
+    resetSettings(); applyPrefs(); applyWidgets(); emit('settings');
+    toast('Data cleared', 'Everything this site saved in your browser has been removed.', 'settings');
   }
 
   /* Tiny event bus so open windows (Settings, Control Centre, Music) refresh when state changes. */
@@ -256,11 +317,13 @@
   function renderAbout(body) {
     body.classList.add('pad');
     body.innerHTML =
-      '<div class="about-head"><span class="avatar">SP</span><div><h2>' + DATA.name + '</h2>' +
-      '<p>' + DATA.role + ' · 8+ yrs · Java · GCP</p><p>' + DATA.location + ' · <span data-kerala-time></span> local time</p></div></div>' +
-      '<p class="tagline">' + DATA.tagline + '</p>' +
-      '<p>' + DATA.summary + '</p>' +
+      '<div class="about-hero"><img class="portrait" src="' + DATA.portrait + '" alt="Portrait of ' + DATA.name + '" width="720" height="900">' +
+      '<div class="about-intro"><p class="eyebrow">Hello, I’m</p><h2>' + DATA.name + '</h2>' +
+      '<p class="meta">' + DATA.role + ' · 8+ yrs · Java · GCP<br>' + DATA.location + ' · <span data-kerala-time></span> local time</p>' +
+      '<p class="tagline">' + DATA.tagline + '</p><p>' + DATA.summary + '</p></div></div>' +
       '<div class="stats">' + DATA.stats.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+      '<h3 class="sub">What I do</h3><div class="cards3">' + DATA.whatIDo.map(function (w) { return '<div class="card"><b>' + w[0] + '</b><p>' + w[1] + '</p></div>'; }).join('') + '</div>' +
+      '<h3 class="sub">At a glance</h3><dl class="facts">' + DATA.facts.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl>' +
       chips(DATA.focus, 'accent') +
       '<div class="row" style="margin-top:16px">' +
       '<button class="btn primary" data-open="resume">Open résumé</button>' +
@@ -284,8 +347,9 @@
       $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(i === j)); });
       side.children[i + 1].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       main.innerHTML = '<p class="voyage-when">' + v.when + '</p><h2 class="h">' + v.title + '</h2><p class="meta">' + v.place + '</p><p>' + v.text + '</p>' +
+        '<ul class="ticks">' + v.points.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
         (i === list.length - 1 ? '<p class="next-port">' + DATA.nextPort + '</p>' : '') +
-        '<p class="meta" style="margin-top:22px">Role ' + (i + 1) + ' of ' + list.length + ' · Rappit since Jun 2018, building logistics platforms for clients in Germany and the Netherlands.</p>';
+        '<p class="meta" style="margin-top:22px">Stop ' + (i + 1) + ' of ' + list.length + ' · at Rappit since June 2018, building logistics platforms for teams across Europe.</p>';
     }
     show(list.length - 1);
   }
@@ -293,7 +357,9 @@
   function renderProjects(body) {
     body.classList.add('pad');
     function grid() {
-      body.innerHTML = '<p class="eyebrow">Selected work</p><h2 class="h">Two platforms that move the world’s boxes</h2><p class="meta">Open a folder to look under the hood.</p><div class="folder-grid"></div>';
+      body.innerHTML = '<p class="eyebrow">Selected work</p><h2 class="h">Two platforms that move the world’s boxes</h2><p class="meta">Open a folder to look under the hood. Client names are left out on purpose.</p><div class="folder-grid"></div>' +
+        '<h3 class="sub">Engineering highlights</h3><p class="meta">The kinds of systems I design and build.</p><div class="hl-grid">' +
+        DATA.highlights.map(function (h) { return '<div class="card hl"><b>' + h[0] + '</b><p>' + h[1] + '</p></div>'; }).join('') + '</div>';
       var g = $('.folder-grid', body);
       DATA.projects.forEach(function (p) {
         var b = el('button', 'folder', icon('projects') + '<span class="status ' + p.status + '">' + (p.status === 'ongoing' ? 'Ongoing' : 'Delivered') + '</span><b>' + p.name + '</b><span>' + p.sub + '</span><span>' + p.role + ' · ' + p.where + '</span>');
@@ -417,12 +483,16 @@
   }
 
   function renderSettings(body) {
-    var panes = ['Appearance', 'Wallpaper', 'Desktop & Dock', 'About'];
-    body.innerHTML = '<div class="split settings"><nav class="side" aria-label="Settings"><div class="side-search">Settings</div></nav><section class="main" aria-live="polite"></section></div>';
+    var PANES = [
+      ['Appearance', '#0a84ff', '◐', appearance], ['Wallpaper', '#30b0ff', '▧', wallpaper], ['Desktop & Dock', '#1d1d1f', '▭', dock],
+      ['Displays', '#5e5ce6', '☀', displays], ['Notifications', '#ff453a', '◉', notifications], ['Sound', '#ff375f', '♪', sound],
+      ['Accessibility', '#0a84ff', '♿', accessibility], ['Privacy & Security', '#636366', '⛨', privacy], ['About', '#8e8e93', 'ⓘ', about]
+    ];
+    var panes = PANES.map(function (p) { return p[0]; });
+    body.innerHTML = '<div class="split settings"><nav class="side" aria-label="Settings"><div class="side-profile"><img src="' + DATA.photo + '" alt=""><span><b>' + DATA.name + '</b><small>Portfolio account</small></span></div></nav><section class="main" aria-live="polite"></section></div>';
     var side = $('.side', body), main = $('.main', body), current = 0;
-    var glyphs = { 'Appearance': '#0a84ff', 'Wallpaper': '#30b0ff', 'Desktop & Dock': '#1d1d1f', 'About': '#8e8e93' };
-    panes.forEach(function (p, i) {
-      var b = el('button', 'side-item', '<span class="sym" style="background:' + glyphs[p] + '"></span>' + p);
+    PANES.forEach(function (p, i) {
+      var b = el('button', 'side-item', '<span class="sym" style="background:' + p[1] + '">' + p[2] + '</span>' + p[0]);
       b.addEventListener('click', function () { show(i); });
       side.appendChild(b);
     });
@@ -430,10 +500,53 @@
       current = i;
       $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(i === j)); });
       main.innerHTML = '';
-      ({ 0: appearance, 1: wallpaper, 2: dock, 3: about })[i]();
+      PANES[i][3]();
+      stagger(main);
     }
-    function group(title, rows) { var g = el('div', 'set-group', title ? '<h4>' + title + '</h4>' : ''); rows.forEach(function (r) { g.appendChild(r); }); main.appendChild(g); }
+    function group(title, rows, note) { var g = el('div', 'set-group', title ? '<h4>' + title + '</h4>' : ''); rows.forEach(function (r) { g.appendChild(r); }); main.appendChild(g); if (note) main.appendChild(el('p', 'set-note', note)); }
     function row(labelText, control) { var r = el('div', 'set-row', '<span>' + labelText + '</span>'); r.appendChild(control); return r; }
+    function toggle(on, label, fn) { var t = el('input'); t.type = 'checkbox'; t.className = 'switch'; t.checked = on; t.setAttribute('aria-label', label); t.addEventListener('change', function () { fn(t.checked); }); return t; }
+    function slider(min, max, step, value, label, fn) { var s = el('input'); s.type = 'range'; s.min = min; s.max = max; s.step = step; s.value = value; s.setAttribute('aria-label', label); s.addEventListener('input', function () { fn(+s.value); }); return s; }
+    function displays() {
+      main.appendChild(el('h2', 'h', 'Displays'));
+      group('', [row('Brightness', slider(0.4, 1, 0.02, prefs.brightness, 'Brightness', function (v) { setPref('brightness', v); })),
+        row('Night Shift', toggle(prefs.nightShift, 'Night Shift', function (v) { setPref('nightShift', v); }))], 'Night Shift warms the colours of the screen to make it easier on your eyes at night.');
+      var fs = el('button', 'btn', document.fullscreenElement ? 'Exit full screen' : 'Enter full screen');
+      fs.addEventListener('click', toggleFullscreen);
+      group('', [row('Full screen', fs)]);
+    }
+    function notifications() {
+      main.appendChild(el('h2', 'h', 'Notifications'));
+      group('', [row('Do Not Disturb', toggle(prefs.dnd, 'Do Not Disturb', function (v) { setPref('dnd', v); }))], 'While Do Not Disturb is on, Sainjal OS won’t show notifications.');
+      var test = el('button', 'btn', 'Send a test notification');
+      test.addEventListener('click', function () { var was = prefs.dnd; prefs.dnd = false; toast('Hello from Sainjal OS', 'Notifications are working. Thanks for stopping by!', 'settings'); prefs.dnd = was; });
+      group('', [row('Preview', test)]);
+    }
+    function sound() {
+      main.appendChild(el('h2', 'h', 'Sound'));
+      group('Output', [row('Music volume', slider(0, 1, 0.05, music.volume, 'Music volume', setVolume))], 'Sainjal OS Radio is generated live in your browser — nothing is downloaded.');
+      var play = el('button', 'btn', music.playing ? 'Pause music' : 'Play music');
+      play.addEventListener('click', toggleMusic);
+      group('', [row('Sainjal OS Radio', play)]);
+    }
+    function accessibility() {
+      main.appendChild(el('h2', 'h', 'Accessibility'));
+      group('Display', [
+        row('Reduce motion', toggle(prefs.calm, 'Reduce motion', function (v) { setPref('calm', v); })),
+        row('Reduce transparency', toggle(prefs.solid, 'Reduce transparency', function (v) { setPref('solid', v); })),
+        row('Larger text', toggle(prefs.bigText, 'Larger text', function (v) { setPref('bigText', v); }))
+      ], 'Reduce motion is also switched on automatically if your device asks for less motion.');
+    }
+    function privacy() {
+      main.appendChild(el('h2', 'h', 'Privacy & Security'));
+      main.appendChild(el('div', 'privacy-list',
+        '<p><b>Saved in your browser only:</b> your settings — theme, wallpaper, dock and these preferences. Nothing is sent to a server, and there are no cookies, trackers or analytics.</p>' +
+        '<p><b>Weather:</b> the widget asks Open-Meteo for Kochi’s weather. No information about you is included.</p>' +
+        '<p><b>Microphone:</b> only used when you press the mic button in Sai, and only for that question. Speech recognition is handled by your browser.</p>' +
+        '<p><b>Contact form:</b> opens your own email app; this site never sees your message.</p>'));
+      var clear = el('button', 'btn', 'Clear saved data'); clear.addEventListener('click', clearSiteData);
+      group('', [row('Remove everything this site saved', clear)]);
+    }
     function appearance() {
       main.appendChild(el('h2', 'h', 'Appearance'));
       var modes = el('div', 'modes-pick');
@@ -472,7 +585,8 @@
       size.addEventListener('input', function () { setDock(+size.value); });
       var mag = el('input'); mag.type = 'checkbox'; mag.className = 'switch'; mag.checked = settings.magnify; mag.setAttribute('aria-label', 'Magnification');
       mag.addEventListener('change', function () { setDock(null, mag.checked); });
-      group('Dock', [row('Size', size), row('Magnification', mag)]);
+      group('Dock', [row('Size', size), row('Magnification', mag),
+        row('Automatically hide and show the Dock', toggle(prefs.dockHide, 'Automatically hide the Dock', function (v) { setPref('dockHide', v); }))]);
       var wid = el('input'); wid.type = 'checkbox'; wid.className = 'switch'; wid.checked = local.get('os-widgets') !== 'off'; wid.setAttribute('aria-label', 'Show widgets');
       wid.addEventListener('change', function () { setWidgets(wid.checked); });
       var fsOn = el('input'); fsOn.type = 'checkbox'; fsOn.className = 'switch'; fsOn.checked = local.get('os-fs') === 'on'; fsOn.setAttribute('aria-label', 'Open in full screen after logging in');
@@ -481,7 +595,7 @@
     }
     function about() {
       main.appendChild(el('div', 'about-os',
-        '<span class="avatar">SP</span><h2>Sainjal OS</h2><p class="meta">Version 5.0 · built by hand, no framework</p>' +
+        '<img class="avatar" src="' + DATA.photo + '" alt=""><h2>Sainjal OS</h2><p class="meta">Version 5.0 · built by hand, no framework</p>' +
         '<dl><dt>Engineer</dt><dd>' + DATA.name + ' · ' + DATA.role + '</dd><dt>Processor</dt><dd>One brain, 50% math · 50% english</dd>' +
         '<dt>Memory</dt><dd>8+ years of enterprise backend</dd><dt>Startup disk</dt><dd>Google Cloud</dd><dt>Location</dt><dd>' + DATA.location + '</dd></dl>'));
       var reset = el('button', 'btn', 'Reset settings'); reset.addEventListener('click', resetSettings);
@@ -628,7 +742,7 @@
   function renderTerminal(body, win) {
     body.classList.add('term');
     body.innerHTML = '<div class="term-out" role="log" aria-live="polite"></div>' +
-      '<form class="term-line"><label class="prompt" for="term-in">sainjal@omega <b>~</b> %</label>' +
+      '<form class="term-line"><label class="prompt" for="term-in">sainjal@harbour <b>~</b> %</label>' +
       '<input id="term-in" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Terminal command"></form>';
     var out = $('.term-out', body), input = $('#term-in', body), history = [], hi = 0;
 
@@ -692,7 +806,7 @@
       },
       neofetch: function () {
         var art = ['   ┌────────────────┐', '   │ ▓▓▓  ▓▓▓  ▓▓▓  │', '   │ ▓▓▓  ▓▓▓  ▓▓▓  │', '   │ SPLU  2018 ──▶ │', '   └──┬──────────┬──┘', '      ◯          ◯   '];
-        var info = ['sainjal@omega', '─────────────', 'OS: Sainjal OS v5', 'Host: Rappit · Remote', 'Uptime: 8+ years', 'Shell: Java 25 / Spring Boot 4', 'Cloud: Google Cloud', 'Brain: 50% math · 50% english'];
+        var info = ['sainjal@harbour', '─────────────', 'OS: Sainjal OS v5', 'Host: Rappit · Remote', 'Uptime: 8+ years', 'Shell: Java 25 / Spring Boot 4', 'Cloud: Google Cloud', 'Brain: 50% math · 50% english'];
         for (var i = 0; i < Math.max(art.length, info.length); i++) line(pad(art[i] || '', 26) + (info[i] || ''), i === 0 ? 'hl' : '');
       },
       date: function () { line(new Date().toString()); },
@@ -709,7 +823,7 @@
 
     function run(raw) {
       var cmd = raw.trim();
-      line('sainjal@omega ~ % ' + raw, 'cmd');
+      line('sainjal@harbour ~ % ' + raw, 'cmd');
       if (!cmd) return;
       history.push(cmd); hi = history.length;
       var parts = cmd.split(/\s+/), name = parts[0].toLowerCase();
@@ -730,7 +844,7 @@
         var pool = parts.length === 1 ? Object.keys(CMDS) : parts[0] === 'open' ? Object.keys(APPS) : Object.keys(FILES);
         var hits = pool.filter(function (c) { return c.indexOf(word) === 0; });
         if (hits.length === 1) { parts[parts.length - 1] = hits[0]; input.value = parts.join(' ') + (parts.length === 1 ? ' ' : ''); }
-        else if (hits.length > 1) { line('sainjal@omega ~ % ' + input.value, 'cmd'); line(hits.join('    '), 'dim'); body.scrollTop = body.scrollHeight; }
+        else if (hits.length > 1) { line('sainjal@harbour ~ % ' + input.value, 'cmd'); line(hits.join('    '), 'dim'); body.scrollTop = body.scrollHeight; }
       }
     });
     body.addEventListener('click', function () { if (!String(window.getSelection())) input.focus(); });
@@ -760,14 +874,17 @@
     if (/\b(play|music|song|lo-?fi)\b/.test(q)) return { text: 'Playing ' + TRACKS[music.track].name + ' on Sainjal OS Radio.', act: function () { playMusic(); openApp('music'); } };
     if (/resume|cv\b|curriculum/.test(q)) return { text: 'Here’s Sainjal’s one-page résumé.', act: function () { openApp('resume'); } };
     if (/contact|email|reach|hire|get in touch|mail/.test(q)) return { text: 'The best way is email: ' + DATA.email + '. I’ve opened a new message for you.', act: function () { openApp('mail'); } };
-    if (/omega/.test(q)) return { text: 'OMEGA is the cloud-native logistics and TMS platform Sainjal is architecting on Google Cloud: microservices, Pub/Sub with a transactional outbox, Elasticsearch read models and a runtime RBAC engine.', act: function () { openApp('projects', { project: 'omega' }); } };
-    if (/nils|newport/.test(q)) return { text: 'NILS is the integrated transport management system Sainjal led end to end as technical lead — five business domains, 5+ partner integrations and a sharded Solr search.', act: function () { openApp('projects', { project: 'nils' }); } };
-    if (/project|built|work on|portfolio|platform/.test(q)) return { text: 'Two platforms: OMEGA, an ongoing cloud-native logistics platform, and NILS, a delivered end-to-end TMS. Want the details?', act: function () { openApp('projects'); } };
+    if (/cloud platform|logistics platform|current project|microservice/.test(q)) return { text: 'The Logistics Cloud Platform is the cloud-native logistics and TMS platform Sainjal is architecting on Google Cloud: microservices, Pub/Sub with a transactional outbox, Elasticsearch read models and a runtime RBAC engine.', act: function () { openApp('projects', { project: 'cloud' }); } };
+    if (/\btms\b|transport management/.test(q)) return { text: 'The Integrated TMS is the transport management system Sainjal led end to end as technical lead — five business domains, 5+ partner integrations and sharded Solr search.', act: function () { openApp('projects', { project: 'tms' }); } };
+    if (/highlight|achievement|proud|best work|built what/.test(q)) return { text: 'A few highlights: shared platform building blocks, outbox-based event integration, Elasticsearch read models, runtime-configurable security, pricing and routing engines, and a real-time notification hub.', act: function () { openApp('projects'); } };
+    if (/\bai\b|genai|llm|claude|assistant|machine learning/.test(q)) return { text: 'Sainjal is exploring GenAI and LLM agents, and already uses AI-assisted engineering day to day — including coding-standard and review skills for AI coding assistants used by the team.' };
+    if (/frontend|front-end|angular|ui\b/.test(q)) return { text: 'Mostly backend, but comfortable on the front end too: Angular, shared Angular packages and micro-frontends with Native Federation.' };
+    if (/project|built|work on|portfolio|platform/.test(q)) return { text: 'Two platforms: an ongoing cloud-native Logistics Cloud Platform on Google Cloud, and a delivered end-to-end Integrated TMS. Want the details?', act: function () { openApp('projects'); } };
     if (/educat|degree|college|universit|study|studied|b\.?\s?tech/.test(q)) return { text: DATA.voyage[0].text + ' (' + DATA.voyage[0].place + ', 2014–2018).' };
     if (/where|location|live|based|kerala|india|from/.test(q)) return { text: 'Sainjal is based in ' + DATA.location + ' and works remotely. It’s ' + timeStr(new Date(), 'Asia/Kolkata') + ' there right now.' };
     if (/\btime\b/.test(q)) return { text: 'It’s ' + timeStr(new Date()) + ' for you, and ' + timeStr(new Date(), 'Asia/Kolkata') + ' in Kerala.' };
     if (/\b(date|today|day)\b/.test(q)) return { text: 'Today is ' + new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.' };
-    if (/experience|career|years|job|role|position|current|company|rappit|work/.test(q)) return { text: 'Sainjal has 8+ years at Rappit, from Associate Software Engineer in 2018 to ' + cur.title + ' today, building enterprise logistics platforms for clients in Germany and the Netherlands.', act: function () { openApp('experience'); } };
+    if (/experience|career|years|job|role|position|current|company|rappit|work/.test(q)) return { text: 'Sainjal has 8+ years at Rappit, from Associate Software Engineer in 2018 to ' + cur.title + ' today, building enterprise logistics platforms for teams across Europe.', act: function () { openApp('experience'); } };
     var hitSkill = allSkills.filter(function (s) { var k = s[0].toLowerCase(); return k.length > 2 && q.indexOf(k) !== -1; })[0];
     if (hitSkill) return { text: 'Yes — ' + hitSkill[0] + ' is in Sainjal’s toolbox, under ' + hitSkill[1] + '.' };
     if (/skill|stack|tech|language|tools|cloud|good at|know/.test(q)) return { text: 'Java and Spring Boot on Google Cloud, event-driven microservices with Pub/Sub and the outbox pattern, PostgreSQL and Elasticsearch, plus system design and leadership.', act: function () { openApp('skills'); } };
@@ -798,7 +915,7 @@
       saiSay(a.text, 'sai');
       if (spoken && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(a.text); u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }
       if (a.act) setTimeout(a.act, 350);
-    }, reduceMotion.matches ? 0 : 420);
+    }, motionOff() ? 0 : 420);
   }
   function stopListening() { if (sai.rec && sai.listening) sai.rec.stop(); }
   function buildSai() {
@@ -831,7 +948,10 @@
     if (!app) return null;
     closeOverlays();
     var w = wins[id];
-    if (w) { w.classList.remove('minimized'); focusWin(w); applyOpts(w, opts); return w; }
+    if (w) {
+      if (w.classList.contains('minimized')) { w.classList.remove('minimized'); zoomFromDock(w, id, false); }
+      focusWin(w); applyOpts(w, opts); return w;
+    }
     w = el('section', 'win');
     w.dataset.app = id;
     w.setAttribute('role', 'dialog');
@@ -850,7 +970,35 @@
     bounce(id);
     updateDock();
     applyOpts(w, opts);
+    zoomFromDock(w, id, true);
     return w;
+  }
+
+  /* Windows grow out of their dock icon and shrink back into it (a genie-style scale and squeeze). */
+  function dockPoint(id, w) {
+    var icon = $('.dock-item[data-app="' + id + '"]', dockEl), r = w.getBoundingClientRect();
+    var t = icon && icon.offsetParent ? icon.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
+    return { dx: t.left + t.width / 2 - (r.left + r.width / 2), dy: t.top + t.height / 2 - (r.top + r.height / 2) };
+  }
+  function zoomFromDock(w, id, fresh) {
+    if (motionOff() || isMobile() || !w.animate) return;
+    var p = dockPoint(id, w), body = $('.win-body', w);
+    w.animate([
+      { transform: 'translate(' + p.dx + 'px,' + p.dy + 'px) scale(0.06, 0.04)', opacity: 0, borderRadius: '40px' },
+      { offset: 0.6, opacity: 1 },
+      { transform: 'none', opacity: 1, borderRadius: '12px' }
+    ], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.05)' });
+    if (fresh) setTimeout(function () { stagger($('.pad', w) || $('.main', w) || body); }, 120);
+  }
+  function genieToDock(w, id, done) {
+    if (motionOff() || isMobile() || !w.animate) { done(); return; }
+    var p = dockPoint(id, w);
+    var a = w.animate([
+      { transform: 'none', opacity: 1 },
+      { offset: 0.45, transform: 'translate(' + p.dx * 0.35 + 'px,' + p.dy * 0.55 + 'px) scale(0.55, 0.8) skewX(' + (p.dx > 0 ? -6 : 6) + 'deg)', opacity: 0.9 },
+      { transform: 'translate(' + p.dx + 'px,' + p.dy + 'px) scale(0.05, 0.03)', opacity: 0 }
+    ], { duration: 460, easing: 'cubic-bezier(.55,.05,.7,.4)' });
+    a.onfinish = done;
   }
   function applyOpts(w, opts) {
     if (!opts) return;
@@ -910,11 +1058,15 @@
     if (!w || w.classList.contains('closing')) return;
     delete wins[w.dataset.app];
     w.classList.add('closing');
-    setTimeout(function () { w.remove(); }, reduceMotion.matches ? 0 : 140);
+    setTimeout(function () { w.remove(); }, motionOff() ? 0 : 140);
     updateDock();
     focusWin(topWindow());
   }
-  function minimizeWin(w) { if (!w) return; w.classList.add('minimized'); w.classList.remove('active'); focusWin(topWindow()); }
+  function minimizeWin(w) {
+    if (!w || w.classList.contains('minimized')) return;
+    w.classList.remove('active');
+    genieToDock(w, w.dataset.app, function () { w.classList.add('minimized'); focusWin(topWindow()); });
+  }
 
   /* ================= Dock, desktop icons, Launchpad ================= */
 
@@ -929,7 +1081,7 @@
     });
     var items = $$('.dock-item', dockEl);
     dockEl.addEventListener('mousemove', function (e) {
-      if (reduceMotion.matches || !settings.magnify) return;
+      if (motionOff() || !settings.magnify) return;
       items.forEach(function (it) {
         var r = it.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
         it.style.setProperty('--s', (1 + 0.5 * Math.max(0, 1 - d / 140)).toFixed(3));
@@ -945,7 +1097,7 @@
   function updateDock() { $$('.dock-item', dockEl).forEach(function (b) { b.classList.toggle('open', !!wins[b.dataset.app]); }); }
   function bounce(id) {
     var b = $('.dock-item[data-app="' + id + '"]', dockEl);
-    if (!b || reduceMotion.matches) return;
+    if (!b || motionOff()) return;
     b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
   }
 
@@ -962,8 +1114,9 @@
 
   function buildLaunchpad() {
     var grid = $('#lp-grid'), lp = $('#launchpad'), search = $('#lp-search');
-    Object.keys(APPS).concat(['assistant']).forEach(function (id) {
+    Object.keys(APPS).concat(['assistant']).forEach(function (id, i) {
       var b = el('button', 'lp-app', icon(id) + '<span>' + label(id) + '</span>');
+      b.style.setProperty('--i', i);
       b.dataset.name = label(id).toLowerCase();
       b.addEventListener('click', function () { toggleLaunchpad(false); launch(id); });
       grid.appendChild(b);
@@ -1070,10 +1223,14 @@
     var cc = $('#cc');
     function render() {
       var dark = root.getAttribute('data-theme') === 'dark', t = TRACKS[music.track];
+      function tog(key, on, glyph, title) { return '<button class="cc-tile cc-toggle" data-cc="' + key + '" aria-pressed="' + on + '"><span class="cc-dot">' + glyph + '</span><b>' + title + '</b><small>' + (on ? 'On' : 'Off') + '</small></button>'; }
       cc.innerHTML =
         '<div class="cc-grid">' +
-        '<button class="cc-tile cc-toggle" data-cc="theme" aria-pressed="' + dark + '"><span class="cc-dot">◐</span><b>Dark Mode</b><small>' + (dark ? 'On' : 'Off') + '</small></button>' +
-        '<button class="cc-tile cc-toggle" data-cc="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"><span class="cc-dot">⤢</span><b>Full Screen</b><small>' + (document.fullscreenElement ? 'On' : 'Off') + '</small></button>' +
+        tog('theme', dark, '◐', 'Dark Mode') + tog('dnd', prefs.dnd, '☾', 'Do Not Disturb') +
+        tog('night', prefs.nightShift, '☼', 'Night Shift') + tog('fullscreen', !!document.fullscreenElement, '⤢', 'Full Screen') +
+        '<div class="cc-tile cc-wide cc-slider"><b>Display</b><label><span aria-hidden="true">☀</span><input type="range" min="0.4" max="1" step="0.02" value="' + prefs.brightness + '" data-ccs="brightness" aria-label="Brightness"></label></div>' +
+        '<div class="cc-tile cc-wide cc-slider"><b>Sound</b><label><span aria-hidden="true">♪</span><input type="range" min="0" max="1" step="0.05" value="' + music.volume + '" data-ccs="volume" aria-label="Music volume"></label></div>' +
+        tog('calm', prefs.calm, '≋', 'Reduce Motion') + tog('dockhide', prefs.dockHide, '▭', 'Hide Dock') +
         '<div class="cc-tile cc-wide cc-music"><span class="cc-cover" style="background:linear-gradient(135deg,' + t.color[0] + ',' + t.color[1] + ')"></span><div><b></b><small>Sainjal OS Radio</small></div>' +
         '<button class="cc-play" data-cc="play" aria-label="' + (music.playing ? 'Pause' : 'Play') + '">' + (music.playing ? '⏸' : '▶') + '</button><button class="cc-play" data-cc="next" aria-label="Next track">⏭</button></div>' +
         '<div class="cc-tile cc-wide"><b>Wallpaper</b><div class="cc-walls">' + WALLS.map(function (w) { return '<button class="wall-thumb" data-w="' + w[0] + '" data-cc="wall" aria-label="' + w[1] + ' wallpaper" aria-pressed="' + (settings.wall === w[0]) + '"></button>'; }).join('') + '</div></div>' +
@@ -1083,7 +1240,14 @@
     cc.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cc]'); if (!b) return;
       ({ theme: function () { setTheme(); }, fullscreen: toggleFullscreen, play: toggleMusic, next: function () { changeTrack(1); },
+        dnd: function () { setPref('dnd', !prefs.dnd); }, night: function () { setPref('nightShift', !prefs.nightShift); },
+        calm: function () { setPref('calm', !prefs.calm); }, dockhide: function () { setPref('dockHide', !prefs.dockHide); },
         wall: function () { setWall(b.dataset.w); }, settings: function () { toggleCC(false); openApp('settings'); } })[b.dataset.cc]();
+    });
+    cc.addEventListener('input', function (e) {
+      var s = e.target.dataset.ccs; if (!s) return;
+      if (s === 'brightness') { prefs.brightness = +e.target.value; local.set('os-brightness', prefs.brightness); applyPrefs(); }
+      else setVolume(+e.target.value);
     });
     on('settings', function () { if (!cc.hidden) render(); });
     on('music', function () { if (!cc.hidden) render(); });
@@ -1182,18 +1346,27 @@
   function tickKeralaTime() { var t = timeStr(new Date(), 'Asia/Kolkata'); $$('[data-kerala-time]').forEach(function (n) { n.textContent = t; }); }
 
   function toast(title, text, iconId) {
+    if (prefs.dnd) return;
     var t = $('#toast');
-    t.innerHTML = icon(iconId || 'about') + '<div><b></b><span></span></div><small>now</small>';
-    $('div b', t).textContent = title; $('div span', t).textContent = text;
-    t.hidden = false;
+    t.innerHTML = '<span class="toast-icon">' + icon(iconId || 'about') + '</span>' +
+      '<span class="toast-body"><span class="toast-app">Sainjal OS<i>now</i></span><b class="toast-title"></b><span class="toast-text"></span></span>';
+    $('.toast-title', t).textContent = title; $('.toast-text', t).textContent = text;
+    t.hidden = false; t.classList.remove('out');
+    t.onclick = hideToast;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.hidden = true; }, 7000);
+    toast.timer = setTimeout(hideToast, 7000);
+  }
+  function hideToast() {
+    var t = $('#toast');
+    if (t.hidden) return;
+    t.classList.add('out');
+    setTimeout(function () { t.hidden = true; t.classList.remove('out'); }, motionOff() ? 0 : 260);
   }
 
   function boot(force) {
     var bootEl = $('#boot');
     if (!force && session.get('os-booted')) { bootEl.remove(); welcome(false); return; }
-    var ms = reduceMotion.matches ? 300 : 1600;
+    var ms = motionOff() ? 300 : 1600;
     bootEl.style.setProperty('--boot-ms', ms + 'ms');
     bootEl.hidden = false; bootEl.classList.remove('run'); void bootEl.offsetWidth; bootEl.classList.add('run');
     setTimeout(function () { bootEl.hidden = true; showLock(); }, ms + 150);
@@ -1214,7 +1387,7 @@
       session.set('os-booted', '1');
       if (fs.checked && canFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(function () { /* refused: stay windowed */ });
       lock.classList.add('leaving');
-      setTimeout(function () { lock.hidden = true; welcome(true); }, reduceMotion.matches ? 0 : 330);
+      setTimeout(function () { lock.hidden = true; welcome(true); }, motionOff() ? 0 : 330);
     }
     document.addEventListener('keydown', enter); lock.addEventListener('click', enter);
   }
@@ -1359,7 +1532,9 @@
     spot = $('#spotlight'); spotIn = $('#spot-in'); spotList = $('#spot-list');
     root.style.setProperty('--accent', settings.accent);
     root.setAttribute('data-wall', settings.wall);
-    applyTheme();
+    applyTheme(); applyPrefs();
+    var fx = el('div', 'screen-fx'); fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx);
+    var zone = el('div', 'dock-zone'); zone.setAttribute('aria-hidden', 'true'); $('#desktop').insertBefore(zone, dockEl);
     lightQuery.addEventListener('change', function () { if (settings.theme === 'auto') applyTheme(); });
 
     buildDock(); fitDock(); buildIcons(); buildLaunchpad(); buildMenus(); buildControlCentre(); buildSai(); buildNotch();

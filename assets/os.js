@@ -1404,43 +1404,102 @@
   var APP_WORDS = { files: 'files', file: 'files', finder: 'files', architecture: 'architecture', architect: 'architecture', diagrams: 'architecture', diagram: 'architecture', about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
 
   function answer(raw) {
-    var q = (raw || '').toLowerCase().replace(/[?!.]/g, ' ').trim();
+    var q = (raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.]/g, ' ').trim(); // résumé = resume
     var cur = DATA.voyage[DATA.voyage.length - 1];
     var m = q.match(/\b(open|launch|show|start)\s+(?:the\s+|my\s+)?(\w+)/);
     if (m && APP_WORDS[m[2]]) return { text: 'Opening ' + APPS[APP_WORDS[m[2]]].title + '.', act: function () { openApp(APP_WORDS[m[2]]); } };
     if (!q) return { text: 'Ask me anything about Sainjal — experience, projects, skills, or how to get in touch.' };
     if (/\b(hi|hello|hey|namaste|good (morning|evening|afternoon))\b/.test(q)) return { text: 'Hi! I’m Sai, the assistant built into Sainjal OS. Ask me about Sainjal’s experience, projects or skills — or say “play some music”.' };
     if (/your name|who are you|what are you/.test(q)) return { text: 'I’m Sai — a small assistant that lives in this portfolio. I answer from what’s on these pages, and I can open apps, play music or switch to dark mode.' };
-    if (/dark mode|night mode/.test(q)) return { text: 'Dark mode on.', act: function () { setTheme('dark'); } };
-    if (/light mode/.test(q)) return { text: 'Light mode on.', act: function () { setTheme('light'); } };
-    if (/wallpaper|background/.test(q)) return { text: 'New wallpaper.', act: function () { setWall(); } };
+    if (/joke|funny|laugh/.test(q)) return { text: 'Why did the container refuse to leave the port? It had too many attachments.', topic: 'music' };
+    if (/thank/.test(q)) return { text: 'You’re welcome! Anything else?' };
+    if (/dark mode|night mode/.test(q)) return { text: 'Dark mode on.', act: function () { setTheme('dark'); }, topic: 'look' };
+    if (/light mode/.test(q)) return { text: 'Light mode on.', act: function () { setTheme('light'); }, topic: 'look' };
+    if (/wallpaper|background/.test(q)) return { text: 'New wallpaper. How’s this one?', act: function () { setWall(); }, topic: 'look' };
     if (/full ?screen/.test(q)) return { text: 'Toggling full screen.', act: toggleFullscreen };
-    if (/\b(pause|stop)\b/.test(q)) return { text: 'Paused.', act: pauseMusic };
-    if (/\bnext\b/.test(q) && /song|track|music/.test(q)) return { text: 'Skipping ahead.', act: function () { changeTrack(1); } };
-    if (/\b(play|music|song|lo-?fi)\b/.test(q)) return { text: 'Playing ' + TRACKS[music.track].name + ' on Sainjal OS Radio.', act: function () { playMusic(); openApp('music'); } };
-    if (/resume|cv\b|curriculum/.test(q)) return { text: 'Here’s Sainjal’s one-page résumé.', act: function () { openApp('resume'); } };
-    if (/contact|email|reach|hire|get in touch|mail/.test(q)) return { text: 'The best way is email: ' + DATA.email + '. I’ve opened a new message for you.', act: function () { openApp('mail'); } };
-    if (/cloud platform|logistics platform|current project|microservice/.test(q)) return { text: 'The Logistics Cloud Platform is the cloud-native logistics and TMS platform Sainjal is architecting on Google Cloud: microservices, Pub/Sub with a transactional outbox, Elasticsearch read models and a runtime RBAC engine.', act: function () { openApp('projects', { project: 'cloud' }); } };
-    if (/\btms\b|transport management/.test(q)) return { text: 'The Integrated TMS is the transport management system Sainjal led end to end as technical lead — five business domains, 5+ partner integrations and sharded Solr search.', act: function () { openApp('projects', { project: 'tms' }); } };
-    if (/highlight|achievement|proud|best work|built what/.test(q)) return { text: 'A few highlights: shared platform building blocks, outbox-based event integration, Elasticsearch read models, runtime-configurable security, a quotation and pricing engine, and readable audit logging.', act: function () { openApp('projects'); } };
+    if (/\b(pause|stop)\b/.test(q)) return { text: 'Paused.', act: pauseMusic, topic: 'music' };
+    if (/\bnext\b/.test(q) && /song|track|music/.test(q)) return { text: 'Skipping ahead.', act: function () { changeTrack(1); }, topic: 'music' };
+    if (/\b(play|music|song|lo-?fi)\b/.test(q)) return { text: 'Playing ' + TRACKS[music.track].name + ' on Sainjal OS Radio.', act: playMusic, topic: 'music' };
+    if (/resume|cv\b|curriculum/.test(q)) return { text: 'Here’s Sainjal’s one-page résumé.', topic: 'resume' };
+    if (/contact|email|reach|hire|get in touch|mail/.test(q)) return { text: 'The best way is email: ' + DATA.email + '. LinkedIn works too.', topic: 'contact' };
+    if (/design|architect(ure)?\b(?!.*\bwho)|how do(es)? .*(system|solution)|approach|process/.test(q) && !/who/.test(q)) return { text: 'In six steps: understand the problem, model the domain, decide, design, prove the risky parts, then run it and keep improving. These diagrams show the thinking.', topic: 'architecture' };
+    if (/cloud platform|logistics platform|current project|microservice/.test(q)) return { text: 'The Logistics Cloud Platform is the cloud-native logistics and TMS platform Sainjal is architecting on Google Cloud: microservices, Pub/Sub with a transactional outbox, Elasticsearch read models and a runtime RBAC engine.', topic: 'cloud' };
+    if (/\btms\b|transport management/.test(q)) return { text: 'The Integrated TMS is the transport management system Sainjal led end to end as technical lead — five business domains, 5+ partner integrations and sharded Solr search.', topic: 'tms' };
+    if (/highlight|achievement|proud|best work|built what/.test(q)) return { text: 'A few highlights: shared platform building blocks, outbox-based event integration, Elasticsearch read models, runtime-configurable security, a quotation and pricing engine, and readable audit logging.', topic: 'projects' };
     if (/\bai\b|genai|llm|claude|assistant|machine learning/.test(q)) return { text: 'Sainjal is exploring GenAI and LLM agents, and already uses AI-assisted engineering day to day — including coding-standard and review skills for AI coding assistants used by the team.' };
     if (/frontend|front-end|angular|ui\b/.test(q)) return { text: 'Sainjal is a backend and architecture person: Java, Spring Boot and Google Cloud. The APIs and platforms Sainjal designs serve web portals, but front-end work isn’t the main craft.' };
-    if (/project|built|work on|portfolio|platform/.test(q)) return { text: 'Two platforms: an ongoing cloud-native Logistics Cloud Platform on Google Cloud, and a delivered end-to-end Integrated TMS. Want the details?', act: function () { openApp('projects'); } };
+    if (/project|built|work on|portfolio|platform/.test(q)) return { text: 'Two platforms: an ongoing cloud-native Logistics Cloud Platform on Google Cloud, and a delivered end-to-end Integrated TMS. Pick one to look inside.', topic: 'projects' };
     if (/educat|degree|college|universit|study|studied|b\.?\s?tech/.test(q)) return { text: DATA.voyage[0].text + ' (' + DATA.voyage[0].place + ', 2014–2018).' };
     if (/where|location|live|based|kerala|india|from/.test(q)) return { text: 'Sainjal is based in ' + DATA.location + ' and works remotely. It’s ' + timeStr(new Date(), 'Asia/Kolkata') + ' there right now.' };
     if (/\btime\b/.test(q)) return { text: 'It’s ' + timeStr(new Date()) + ' for you, and ' + timeStr(new Date(), 'Asia/Kolkata') + ' in Kerala.' };
     if (/\b(date|today|day)\b/.test(q)) return { text: 'Today is ' + new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.' };
-    if (/experience|career|years|job|role|position|current|company|rappit|work/.test(q)) return { text: 'Sainjal has 8+ years at Rappit, from Associate Software Engineer in 2018 to ' + cur.title + ' today, building enterprise logistics platforms for teams across Europe.', act: function () { openApp('experience'); } };
-    var hitSkill = allSkills.filter(function (s) { var k = s[0].toLowerCase(); return k.length > 2 && q.indexOf(k) !== -1; })[0];
-    if (hitSkill) return { text: 'Yes — ' + hitSkill[0] + ' is in Sainjal’s toolbox, under ' + hitSkill[1] + '.' };
-    if (/skill|stack|tech|language|tools|cloud|good at|know/.test(q)) return { text: 'Java and Spring Boot on Google Cloud, event-driven microservices with Pub/Sub and the outbox pattern, PostgreSQL and Elasticsearch, plus system design and leadership.', act: function () { openApp('skills'); } };
-    if (/who|about|tell me|summary|introduce|sainjal/.test(q)) return { text: 'Sainjal Poly is a Solution Architect with 8+ years building distributed, event-driven systems for global logistics — hands-on in Java and Spring Boot on GCP while leading the team.' };
-    if (/joke|funny|laugh/.test(q)) return { text: 'Why did the container refuse to leave the port? It had too many attachments.' };
-    if (/thank/.test(q)) return { text: 'You’re welcome! Anything else?' };
-    return { text: 'I’m not sure about that one. Try asking about experience, projects, skills, or how to get in touch.' };
+    if (/experience|career|years|job|role|position|current|company|rappit|work/.test(q)) return { text: 'Sainjal has 8+ years at Rappit, from Associate Software Engineer in 2018 to ' + cur.title + ' today, building enterprise logistics platforms for clients in Europe.', topic: 'experience' };
+    var hitSkill = allSkills.filter(function (s) { var k = s[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return k.length > 2 && new RegExp('(^|[^a-z0-9])' + k + '($|[^a-z0-9])').test(q); })[0];
+    if (hitSkill) return { text: 'Yes — ' + hitSkill[0] + ' is in Sainjal’s toolbox, under ' + hitSkill[1] + '.', topic: 'skills' };
+    if (/skill|stack|tech|language|tools|cloud|good at|know/.test(q)) return { text: 'Java and Spring Boot on Google Cloud, event-driven microservices with Pub/Sub and the outbox pattern, PostgreSQL and Elasticsearch, plus system design and leadership. Tap a skill to ask about it.', topic: 'skills' };
+    if (/who|about|tell me|summary|introduce|sainjal/.test(q)) return { text: 'Sainjal Poly is a Solution Architect with 8+ years building distributed, event-driven systems for global logistics — hands-on in Java and Spring Boot on GCP while leading the team.', topic: 'who' };
+    return { text: 'I’m not sure about that one. Try asking about experience, projects, skills, or how to get in touch.', topic: 'who' };
   }
 
-  var sai = { el: null, log: null, input: null, rec: null, listening: false };
+  /* What Sai offers under an answer: a card to click, and questions that follow from it. */
+  var ASK = { who: 'Who is Sainjal?', skills: 'What’s the tech stack?', projects: 'What has Sainjal built?', cloud: 'What’s the current project?', tms: 'Tell me about the TMS', experience: 'Walk me through the career',
+    architecture: 'How does Sainjal design systems?', contact: 'How do I get in touch?', resume: 'Can I see the résumé?', music: 'Play some music', look: 'Dark mode', where: 'Where is Sainjal based?', joke: 'Tell me a joke' };
+  var FOLLOW = { who: ['projects', 'experience', 'skills'], skills: ['architecture', 'cloud', 'experience'], projects: ['architecture', 'skills', 'contact'], cloud: ['architecture', 'tms', 'skills'], tms: ['cloud', 'experience', 'contact'],
+    experience: ['projects', 'resume', 'contact'], architecture: ['cloud', 'skills', 'contact'], contact: ['resume', 'where', 'projects'], resume: ['contact', 'experience', 'architecture'], music: ['who', 'joke', 'look'], look: ['music', 'who', 'projects'] };
+  function saiGo(id, opts) { if (isMobile()) toggleSai(false); openApp(id, opts); } // on a phone the panel would cover the app
+  function saiCard(topic) {
+    var c = el('div', 'sai-card');
+    function btn(text, run, main) { var b = el('button', 'btn' + (main ? ' primary' : '')); b.textContent = text; b.addEventListener('click', run); return b; }
+    function link(text, href) { var l = el('a', 'btn'); l.textContent = text; l.href = href; if (/^http/.test(href)) { l.target = '_blank'; l.rel = 'noopener'; } return l; }
+    function actions() { var r = el('div', 'sai-actions'); Array.prototype.forEach.call(arguments, function (b) { r.appendChild(b); }); c.appendChild(r); }
+    function row(iconId, title, note, run) {
+      var b = el('button', 'sai-row', icon(iconId) + '<span><b></b><small></small></span><i aria-hidden="true">›</i>');
+      $('b', b).textContent = title; $('small', b).textContent = note; b.addEventListener('click', run); c.appendChild(b);
+    }
+    function tags(list, onPick) {
+      var t = el('div', 'sai-tags');
+      list.forEach(function (k) { var b = el('button'); b.textContent = k; b.addEventListener('click', function () { onPick(k); }); t.appendChild(b); });
+      c.appendChild(t);
+    }
+    function askSkill(k) { saiAsk('Does Sainjal know ' + k + '?', false); }
+    if (topic === 'who') {
+      c.appendChild(el('div', 'sai-stats', DATA.stats.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('')));
+      actions(btn('About Sainjal', function () { saiGo('about'); }, true), link('One-page view', 'quick/'));
+    } else if (topic === 'skills') {
+      tags(['Java 25', 'Spring Boot 4', 'Pub/Sub', 'Cloud Run', 'PostgreSQL', 'Elasticsearch', 'CQRS', 'RBAC'], askSkill);
+      actions(btn('See all skills', function () { saiGo('skills'); }, true));
+    } else if (topic === 'projects') {
+      DATA.projects.forEach(function (p) { row('projects', p.name, p.role + ' · ' + (p.status === 'ongoing' ? 'ongoing' : 'delivered'), function () { saiGo('projects', { project: p.id }); }); });
+    } else if (topic === 'cloud' || topic === 'tms') {
+      var p = DATA.projects.filter(function (x) { return x.id === topic; })[0];
+      tags(p.stack.filter(function (k) { return allSkills.some(function (a) { return a[0] === k; }); }), askSkill);
+      actions(btn('Open the project', function () { saiGo('projects', { project: topic }); }, true), btn('See the architecture', function () { saiGo('architecture', { pane: archTitle(topic === 'cloud' ? 'reference' : 'partner-integration') }); }));
+    } else if (topic === 'experience') {
+      var ol = el('ol', 'sai-years');
+      DATA.voyage.slice(2).reverse().forEach(function (v) { var li = el('li', '', '<span></span><b></b>'); li.firstChild.textContent = v.when.replace(' — now', ''); li.lastChild.textContent = v.title; ol.appendChild(li); });
+      c.appendChild(ol);
+      actions(btn('Open Experience', function () { saiGo('experience'); }, true), btn('Résumé', function () { saiGo('resume'); }));
+    } else if (topic === 'architecture') {
+      [['reference', 'The whole platform on one animated diagram'], ['route-optimisation', 'Find the cheapest route, step by step'], ['adrs', 'Five decisions and what they cost']]
+        .forEach(function (d) { row('architecture', archTitle(d[0]), d[1], function () { saiGo('architecture', { pane: archTitle(d[0]) }); }); });
+    } else if (topic === 'contact') {
+      row('mail', 'Write a message', DATA.email, function () { saiGo('mail'); });
+      var copy = btn('Copy email', function () { if (navigator.clipboard) navigator.clipboard.writeText(DATA.email).then(function () { copy.textContent = 'Copied ✓'; setTimeout(function () { copy.textContent = 'Copy email'; }, 1800); }); });
+      actions(link('LinkedIn', DATA.linkedin), link('GitHub', DATA.github), copy);
+    } else if (topic === 'resume') {
+      actions(btn('Open résumé', function () { saiGo('resume'); }, true), btn('Download', ACTIONS.download));
+    } else if (topic === 'look') {
+      actions(btn('Light or dark', function () { setTheme(); }), btn('Next wallpaper', function () { setWall(); }));
+    } else if (topic === 'music') {
+      var name = el('b', 'sai-track'), play = btn('', toggleMusic, true);
+      var paint = function () { name.textContent = TRACKS[music.track].name; play.textContent = music.playing ? 'Pause' : 'Play'; };
+      c.appendChild(name); actions(play, btn('Next track', function () { changeTrack(1); }), btn('Open Music', function () { saiGo('music'); }));
+      on('music', paint, c); paint();
+    } else return null;
+    return c;
+  }
+
+  var sai = { el: null, log: null, input: null, rec: null, listening: false, asked: {} };
   function toggleSai(open) {
     open = open == null ? sai.el.hidden : open;
     sai.el.hidden = !open;
@@ -1448,40 +1507,57 @@
     else stopListening();
   }
   function saiSay(text, who) {
-    var b = el('div', 'bubble ' + who); b.textContent = text; sai.log.insertBefore(b, $('#sai-typing'));
-    sai.log.scrollTop = sai.log.scrollHeight;
+    var b = el('div', 'bubble ' + who);
+    if (who === 'me') b.textContent = text;
+    else text.split(' ').forEach(function (w, i) { var t = el('span'); t.textContent = w; t.style.setProperty('--i', i); b.appendChild(t); b.appendChild(document.createTextNode(' ')); }); // words fade in one by one
+    sai.log.insertBefore(b, $('#sai-typing'));
+    return b;
+  }
+  function saiSuggest(topics) {
+    var box = $('#sai-chips'), had = box.contains(document.activeElement);
+    var fresh = topics.concat(Object.keys(ASK)).filter(function (t, i, all) { return all.indexOf(t) === i && !sai.asked[ASK[t]]; });
+    box.innerHTML = '';
+    fresh.slice(0, 3).forEach(function (t) {
+      var b = el('button', 'sai-chip'); b.textContent = ASK[t];
+      b.addEventListener('click', function () { saiAsk(ASK[t], false); });
+      box.appendChild(b);
+    });
+    if (had) ($('button', box) || sai.input).focus();
+  }
+  function saiReset() {
+    $$('.bubble:not(.typing), .sai-card', sai.log).forEach(function (n) { n.remove(); });
+    sai.asked = {};
+    saiSay('Hi, I’m Sai. Ask me about Sainjal’s work, skills or experience.', 'bot');
+    saiSuggest(['who', 'cloud', 'architecture']);
   }
   function saiAsk(text, spoken) {
-    text = text.trim(); if (!text) return;
+    text = text.trim(); if (!text || sai.el.classList.contains('thinking')) return;
     if (/\b(play|music|song|lo-?fi|next)\b/i.test(text) && ensureAudio()) music.ctx.resume();
-    saiSay(text, 'me');
-    $$('.sai-chip', sai.el).forEach(function (c) { if (c.textContent !== text) return; // don't suggest what was just asked
-      var next = c === document.activeElement && (c.nextElementSibling || c.previousElementSibling || sai.input);
-      c.remove(); if (next) next.focus();
-    });
-    sai.el.classList.add('started'); saiState('thinking', true);
+    var mine = saiSay(text, 'me');
+    sai.asked[text] = true;
+    saiState('thinking', true); sai.log.scrollTop = sai.log.scrollHeight;
     setTimeout(function () {
       saiState('thinking', false);
-      var a = answer(text);
+      if (!mine.isConnected) return; // the chat was cleared meanwhile
+      var a = answer(text), card;
       saiSay(a.text, 'bot');
+      if (a.act) a.act();
+      card = a.topic && saiCard(a.topic);
+      if (card) { card.style.setProperty('--i', a.text.split(' ').length); sai.log.insertBefore(card, $('#sai-typing')); }
+      saiSuggest(FOLLOW[a.topic] || FOLLOW.who);
+      sai.log.scrollTo({ top: mine.offsetTop - 14, behavior: motionOff() ? 'auto' : 'smooth' }); // question on top, answer readable from its start
       if (spoken && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(a.text); u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }
-      if (a.act) setTimeout(a.act, 350);
-    }, motionOff() ? 0 : 420);
+    }, motionOff() ? 0 : 480);
   }
   function saiState(name, on) {
     sai.el.classList.toggle(name, on);
     $('#sai-status').textContent = !on ? 'Ask me about Sainjal' : name === 'thinking' ? 'Thinking…' : 'Listening…';
-    sai.log.scrollTop = sai.log.scrollHeight;
   }
   function stopListening() { if (sai.rec && sai.listening) sai.rec.stop(); }
   function buildSai() {
     sai.el = $('#sai'); sai.log = $('#sai-log'); sai.input = $('#sai-in');
-    var suggestions = ['Who is Sainjal?', 'What’s the tech stack?', 'What’s the current project?', 'Play some music', 'How do I get in touch?', 'Dark mode'];
-    suggestions.forEach(function (s) {
-      var b = el('button', 'sai-chip'); b.textContent = s;
-      b.addEventListener('click', function () { saiAsk(s, false); });
-      $('#sai-chips').appendChild(b);
-    });
+    saiReset();
+    $('#sai-reset').addEventListener('click', function () { saiReset(); sai.input.focus(); });
     $('#sai-form').addEventListener('submit', function (e) { e.preventDefault(); saiAsk(sai.input.value, false); sai.input.value = ''; });
     $('#sai-close').addEventListener('click', function () { toggleSai(false); });
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#sai-mic');
@@ -2053,7 +2129,7 @@
   function filterSpot() {
     var q = spotIn.value.trim().toLowerCase();
     spotItems = spotlightEntries().filter(function (e) { return !q || (e.label + ' ' + e.hint).toLowerCase().indexOf(q) !== -1; }).slice(0, 9);
-    if (q) spotItems.push({ label: 'Ask Sai: “' + spotIn.value.trim() + '”', hint: 'Assistant', icon: 'assistant', run: function () { toggleSai(true); saiAsk(q, false); } });
+    if (q) spotItems.push({ label: 'Ask Sai: “' + spotIn.value.trim() + '”', hint: 'Assistant', icon: 'assistant', run: function () { toggleSai(true); saiAsk(spotIn.value, false); } });
     spotSel = 0;
     spotList.innerHTML = '';
     spotItems.forEach(function (e, i) {

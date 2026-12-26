@@ -33,7 +33,7 @@
       { when: 'Jan 2020', title: 'Software Engineer', place: 'Rappit · Remote', text: 'Data structures, algorithms and the core framework every module runs on.', points: [] },
       { when: 'Jan 2022', title: 'Team Lead', place: 'Rappit · Remote', text: 'Led the team that ships it: Core Java, delivery and code reviews.', points: [] },
       { when: 'Jan 2023', title: 'Technical Lead', place: 'Rappit · Remote', text: 'Owned platforms end to end: design, integrations, CI/CD and performance.', points: [] },
-      { when: 'Jan 2024 — now', title: 'Associate Solution Architect', place: 'Rappit · Remote', text: 'Architecture, solution design and a cloud-native logistics platform on Google Cloud — microservices, events and the shared building blocks they run on.', points: ['Shared platform framework used across the microservices', 'Event-driven integration, search read models, dynamic security', 'Design docs, architecture reviews and engineering standards'] }
+      { when: 'Jan 2024 — now', title: 'Solution Architect', place: 'Rappit · Remote', text: 'Architecture, solution design and a cloud-native logistics platform on Google Cloud — microservices, events and the shared building blocks they run on.', points: ['Shared platform framework used across the microservices', 'Event-driven integration, search read models, dynamic security', 'Design docs, architecture reviews and engineering standards'] }
     ],
     nextPort: 'Next port: GenAI & LLM apps — where agents and automation fit inside dependable enterprise systems.',
     projects: [

@@ -1,571 +1,110 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en" data-theme="dark" data-wall="harbour">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sainjal Poly — Solution Architect</title>
-  <meta name="description" content="Sainjal Poly — solution architect who builds the software that moves the world’s cargo. A playful 3D port of the systems, career and thinking behind enterprise logistics platforms.">
-  <meta name="theme-color" content="#fbf6ee">
-  <script>
-    (function () {
-      var saved = null;
-      try { saved = localStorage.getItem('theme'); } catch (e) {}
-      var theme = saved === 'light' || saved === 'dark' ? saved
-        : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#121212' : '#fbf6ee');
-      document.documentElement.classList.replace('no-js', 'js');
-    })();
-  </script>
-  <link rel="canonical" href="https://sainjalpolys.github.io/">
-
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sainjalpolys.github.io/">
+  <meta name="description" content="Sainjal Poly, Solution Architect with 8+ years building distributed, event-driven logistics systems in Java and Spring Boot on Google Cloud. Explore the portfolio as a desktop.">
+  <meta name="theme-color" content="#0b0d12">
   <meta property="og:title" content="Sainjal Poly — Solution Architect">
-  <meta property="og:description" content="I build the software that moves the world’s cargo. Spin the 3D port, sail the career voyage, play Stack Overflow.">
+  <meta property="og:description" content="I build the software that moves the world's cargo. A portfolio you use like a desktop.">
   <meta property="og:image" content="https://sainjalpolys.github.io/assets/img/og-image.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/os.css">
   <script>
-    // If the scripts never boot (offline CDN, blocked JS), drop the loader and show the page as-is.
-    setTimeout(function () {
-      if (window.__siteBooted) return;
-      var boot = document.querySelector('.boot');
-      if (boot) boot.remove();
-    }, 6000);
+    (function () {
+      var d = document.documentElement, theme = null, wall = null;
+      try { theme = localStorage.getItem('os-theme'); wall = localStorage.getItem('os-wall'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      d.setAttribute('data-theme', theme);
+      if (wall) d.setAttribute('data-wall', wall);
+      d.classList.add('js');
+      // If the OS script never starts (blocked or offline), don't leave visitors on the boot screen.
+      setTimeout(function () { if (!window.__osReady) d.classList.remove('js'); }, 5000);
+    })();
   </script>
+  <script src="assets/os.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <div class="desktop" id="desktop">
+    <header class="menubar">
+      <button class="mb-logo" id="mb-logo" aria-haspopup="menu" aria-expanded="false" aria-controls="sys-menu" aria-label="System menu">SP</button>
+      <strong class="mb-app" id="mb-app">Desktop</strong>
+      <nav class="mb-links" aria-label="Quick links">
+        <button data-open="about">About</button>
+        <button data-open="experience">Experience</button>
+        <button data-open="projects">Projects</button>
+        <button data-open="resume">Résumé</button>
+        <button data-open="mail">Contact</button>
+      </nav>
+      <div class="mb-right">
+        <button class="mb-icon" id="mb-wall" aria-label="Change wallpaper" title="Change wallpaper">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>
+        </button>
+        <button class="mb-icon" id="mb-theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        </button>
+        <button class="mb-icon" id="mb-search" aria-label="Search (Ctrl K)" title="Search (Ctrl K)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        </button>
+        <time class="mb-clock" id="mb-clock"></time>
+      </div>
+      <div class="menu" id="sys-menu" role="menu" hidden>
+        <button role="menuitem" data-open="about">About Sainjal</button>
+        <button role="menuitem" data-open="resume">Résumé</button>
+        <button role="menuitem" data-open="browser">Other portfolio versions</button>
+        <hr>
+        <button role="menuitem" data-act="wall">Change wallpaper</button>
+        <button role="menuitem" data-act="theme">Toggle dark mode</button>
+        <button role="menuitem" data-act="spotlight">Search… <kbd>Ctrl K</kbd></button>
+        <hr>
+        <button role="menuitem" data-act="restart">Restart…</button>
+      </div>
+    </header>
 
-  <!-- Loader: three containers drop onto a stack -->
-  <div class="boot" aria-hidden="true">
-    <div class="boot__stack">
-      <i class="boot__box boot__box--1"></i>
-      <i class="boot__box boot__box--2"></i>
-      <i class="boot__box boot__box--3"></i>
-    </div>
-    <p class="boot__text"><span data-boot-text>Loading cargo</span> <b data-boot-pct>0%</b></p>
+    <div class="icons" id="icons" aria-label="Desktop"></div>
+    <main id="windows" aria-label="Open windows"></main>
+    <nav class="dock" id="dock" aria-label="Dock"></nav>
   </div>
 
-  <div class="cursor" aria-hidden="true"><svg class="cursor__defs" width="0" height="0"><defs><linearGradient id="cursor-fill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" class="cursor__g1"/><stop offset="1" class="cursor__g2"/></linearGradient></defs></svg><span class="cursor__pos"><svg class="cursor__arrow" viewBox="0 0 20 22"><path d="M2 2v15.5l4.4-4.1 3.1 6.9 3-1.3-3-6.8h6.1z"/></svg><svg class="cursor__hand" viewBox="0 0 22 25"><path d="M7.2 3a1.8 1.8 0 0 1 3.6 0v6.8a1.4 1.4 0 0 1 2.8 0v.9a1.4 1.4 0 0 1 2.8 0v.9a1.3 1.3 0 0 1 2.6 0V17c0 3.3-2.7 6-6 6h-1.6c-1.9 0-3.6-.9-4.7-2.4L2.6 15a1.5 1.5 0 0 1 2.3-1.9l2.3 2.1z"/><path class="cursor__knuckles" d="M10.8 9.8v3.4M13.6 10.7v2.8M16.4 11.6v2.4"/></svg><span class="cursor__badge"><svg viewBox="0 0 24 24"><path d=""/></svg></span></span><i class="cursor__beam"></i><i class="cursor__ripple"></i></div>
-
-  <!-- Scroll progress: a little ship sails along the top -->
-  <div class="voyage-bar" aria-hidden="true">
-    <div class="voyage-bar__line"><span data-progress-line></span></div>
-    <svg class="voyage-bar__ship" data-progress-ship viewBox="0 0 32 20"><path d="M3 11h26l-4 7H7z"/><rect x="9" y="5" width="6" height="5" rx="1"/><rect x="16" y="2" width="6" height="8" rx="1"/></svg>
+  <div class="spotlight" id="spotlight" hidden>
+    <div class="spot-box" role="dialog" aria-modal="true" aria-label="Search">
+      <input id="spot-in" type="search" placeholder="Search apps, links and actions" autocomplete="off" spellcheck="false" aria-controls="spot-list">
+      <ul id="spot-list" role="listbox" aria-label="Results"></ul>
+    </div>
   </div>
 
-  <header class="topbar">
-    <a class="brand" href="#top" data-cursor="Top">
-      <span class="brand__box"><i></i><i></i><i></i>SP</span>
-      <span class="brand__name">Sainjal Poly</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#chain">Chain</a>
-      <a href="#galaxy">Stack</a>
-      <a href="#voyage">Voyage</a>
-      <a href="#work">Work</a>
-      <a href="#play">Play</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="topbar__actions">
-      <button class="daynight" type="button" data-theme-toggle aria-label="Switch to night mode" data-cursor="Day / night">
-        <span class="daynight__track"><span class="daynight__knob"><i class="daynight__crater"></i><i class="daynight__crater"></i></span><i class="daynight__star"></i><i class="daynight__star"></i><i class="daynight__star"></i></span>
-      </button>
-      <a class="btn btn--small" href="attachments/Sainjal_Poly_Resume.pdf" target="_blank" rel="noopener" data-cv-open data-magnetic data-cursor="View">Résumé <span aria-hidden="true">↗</span></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
-    </div>
-  </header>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <div class="menu" id="menu" aria-hidden="true" inert>
-    <nav aria-label="Mobile">
-      <a href="#about"><b>01</b>About</a>
-      <a href="#chain"><b>02</b>Chain</a>
-      <a href="#galaxy"><b>03</b>Stack</a>
-      <a href="#voyage"><b>04</b>Voyage</a>
-      <a href="#work"><b>05</b>Work</a>
-      <a href="#play"><b>06</b>Play</a>
-      <a href="#contact"><b>07</b>Contact</a>
-      <a href="attachments/Sainjal_Poly_Resume.pdf" target="_blank" rel="noopener" data-cv-open><b>CV</b>Résumé</a>
-    </nav>
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-logo">SP</div>
+    <div class="boot-bar"><span></span></div>
   </div>
 
-  <main id="main">
+  <div class="lock" id="lock" hidden>
+    <time class="lock-time" id="lock-time"></time>
+    <p class="lock-date" id="lock-date"></p>
+    <button class="lock-user" id="lock-enter">
+      <span class="avatar">SP</span>
+      <span class="lock-name">Sainjal Poly</span>
+      <span class="lock-hint">Click or press any key to enter</span>
+    </button>
+  </div>
 
-    <!-- HERO: a 3D container port -->
-    <section class="hero" id="top">
-      <div class="hero__sky" aria-hidden="true">
-        <i class="hero__stars"></i>
-        <i class="hero__cloud hero__cloud--1"></i><i class="hero__cloud hero__cloud--2"></i><i class="hero__cloud hero__cloud--3"></i>
-        <div class="hero__birds"><svg viewBox="0 0 120 40"><path d="M2 16q7-9 13 0q6-9 13 0"/><path d="M50 7q5-7 10 0q5-7 10 0"/><path d="M88 24q6-8 11 0q5-8 11 0"/></svg></div>
-        <div class="hero__horizon">
-          <i class="hero__glow"></i>
-          <i class="hero__sun"></i>
-          <div class="hero__range hero__range--far" data-range="far"></div>
-          <div class="hero__range hero__range--near" data-range="near"></div>
-        </div>
-      </div>
-      <canvas class="hero__canvas" data-port data-cursor="Drag to spin" data-cursor-icon="spin" aria-label="A 3D container port. Drag to spin it; click or tap a container to unbox the technology it carries." role="img"></canvas>
-      <div class="hero__fallback" aria-hidden="true">
-        <i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i><i style="--c:var(--c4)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c6)"></i>
-      </div>
-      <div class="tip" data-tip role="status" aria-live="polite"><b data-tip-name></b><span data-tip-cat></span></div>
-      <div class="unbox" data-unbox role="status" aria-live="polite">
-        <div class="unbox__top"><span class="unbox__logo" data-unbox-logo></span><div><span class="unbox__cat" data-unbox-cat></span><b class="unbox__name" data-unbox-name></b></div></div>
-        <p class="unbox__line" data-unbox-line></p>
-        <div class="unbox__meter"><i data-unbox-bar></i></div>
-        <span class="unbox__count" data-unbox-count></span>
-      </div>
-
-      <div class="hero__content">
-        <p class="hero__hello" data-hero-in><span class="wave" aria-hidden="true">👋</span> Hello, world — I'm</p>
-        <h1 class="hero__name" data-hero-name aria-label="Sainjal Poly">Sainjal Poly</h1>
-        <p class="hero__role" data-hero-in><span class="pill pill--live"><i></i>Solution Architect</span><span class="pill">8+ yrs · Java · GCP</span></p>
-        <p class="hero__tag" data-hero-in>I build the software that<br><em>moves the world’s cargo.</em></p>
-        <ul class="hero__sub" data-hero-in aria-label="What I work on">
-          <li style="--c:var(--c1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/></svg>Backend Engineering</li>
-          <li style="--c:var(--c2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M11 6.8 6 16.3M13 6.8l5 9.5M7 18h10"/></svg>Distributed Systems</li>
-          <li style="--c:var(--c3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M9 9v12"/></svg>System Design</li>
-          <li style="--c:var(--c4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Microservices</li>
-          <li style="--c:#c98a2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Event-Driven</li>
-          <li style="--c:var(--c6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/></svg>Cloud-Native</li>
-        </ul>
-        <div class="hero__cta" data-hero-in>
-          <a class="btn btn--primary" href="#play" data-magnetic data-cursor="Play">Play Stack Overflow <span aria-hidden="true">→</span></a>
-          <a class="btn" href="#work" data-magnetic data-cursor="Open">See my work</a>
-        </div>
-      </div>
-
-      <p class="hero__hint" data-hero-in><span class="hero__hint-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v5M13 10V4a2 2 0 0 1 4 0v7M9 10a2 2 0 0 0-4 0v4a7 7 0 0 0 14 0v-3a2 2 0 0 0-4 0"/></svg></span>Drag to spin · tap a container to unbox it</p>
-      <a class="hero__scroll" href="#about" aria-label="Scroll to the next section"><span></span></a>
-    </section>
-
-    <!-- THE BELT: what I believe in, shipped in containers -->
-    <div class="belt" data-belt aria-label="What I believe in: brain before bytes, code that moves cargo, living in 0s and 1s, diagrams before code, ship small and ship often, left brain plus right brain.">
-      <div class="belt__tape" aria-hidden="true"><div class="belt__tape-track"><div class="belt__tape-group"><span>Fragile — ideas inside</span><span>This side up ↑</span><span>Handle with curiosity</span><span>Stack smart</span><span>No bugs on board</span><span>Keep dry (the code too)</span><span>Deliver on time</span></div><div class="belt__tape-group"><span>Fragile — ideas inside</span><span>This side up ↑</span><span>Handle with curiosity</span><span>Stack smart</span><span>No bugs on board</span><span>Keep dry (the code too)</span><span>Deliver on time</span></div></div></div>
-      <div class="belt__track" aria-hidden="true">
-        <div class="belt__group"><div class="box" style="--c:var(--c1);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 000001</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><b>Brain before bytes</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c2);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 201806</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Code that moves cargo</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c5);--t:#2a2118" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 101010</span><span class="box__glyph" aria-hidden="true">01</span><b>Living in 0s &amp; 1s</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c3);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 000100</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v5H3zM14 16h7v5h-7zM6.5 8v4h11v4"/></svg><b>Diagrams before code</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c4);--t:#2a2118" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 202401</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 16l-1-5h18l-2 5M7 11V6h7l3 5"/></svg><b>Ship small, ship often</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c6);--t:#1f2a1c" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 505050</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M7 9h2M15 9h2M7 14h3M14 14h3"/></svg><b>Left brain + right brain</b><i class="box__doors"></i></div></div>
-        <div class="belt__group"><div class="box" style="--c:var(--c1);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 000001</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><b>Brain before bytes</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c2);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 201806</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Code that moves cargo</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c5);--t:#2a2118" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 101010</span><span class="box__glyph" aria-hidden="true">01</span><b>Living in 0s &amp; 1s</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c3);--t:#fff" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 000100</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v5H3zM14 16h7v5h-7zM6.5 8v4h11v4"/></svg><b>Diagrams before code</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c4);--t:#2a2118" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 202401</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 16l-1-5h18l-2 5M7 11V6h7l3 5"/></svg><b>Ship small, ship often</b><i class="box__doors"></i></div><div class="box" style="--c:var(--c6);--t:#1f2a1c" data-cursor="" data-cursor-icon="stamp"><i class="box__hook"></i><span class="box__id">SPLU 505050</span><svg class="box__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M7 9h2M15 9h2M7 14h3M14 14h3"/></svg><b>Left brain + right brain</b><i class="box__doors"></i></div></div>
-      </div>
-      <div class="belt__rollers" aria-hidden="true"></div>
+  <noscript>
+    <div class="plain">
+      <h1>Sainjal Poly — Solution Architect</h1>
+      <p>8+ years building distributed, event-driven systems for global logistics in Java and Spring Boot on Google Cloud.</p>
+      <p>This version of the portfolio needs JavaScript. You can read the <a href="attachments/Sainjal_Poly_Resume.pdf">résumé (PDF)</a>
+        or email <a href="mailto:sainjalpoly123@gmail.com">sainjalpoly123@gmail.com</a>.</p>
     </div>
-
-    <!-- ABOUT -->
-    <section class="section about" id="about">
-      <p class="eyebrow" data-reveal><span>01</span>About</p>
-      <h2 class="statement" data-words>I turn <mark class="hl hl--1">complex logistics</mark> into <mark class="hl hl--2">clear, scalable systems</mark> — and stay close enough to the code to <mark class="hl hl--3">build them</mark>.</h2>
-
-      <div class="about__grid">
-        <div class="flip" data-flip tabindex="0" role="button" aria-label="Flip the card: left brain or right brain" data-cursor="Flip">
-          <div class="flip__inner">
-            <div class="flip__face flip__face--front">
-              <p class="flip__k">Left brain</p>
-              <p class="flip__big">∑ Math</p>
-              <ul><li>Logic &amp; algorithms</li><li>Data structures</li><li>Systems that add up</li></ul>
-              <p class="flip__hint">Tap to flip ↻</p>
-            </div>
-            <div class="flip__face flip__face--back">
-              <p class="flip__k">Right brain</p>
-              <p class="flip__big">¶ English</p>
-              <ul><li>Words &amp; stories</li><li>Design docs people read</li><li>Systems that make sense</li></ul>
-              <p class="flip__hint">Tap to flip ↻</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="about__story">
-          <p class="about__lead" data-reveal>I once took one of those personality tests that are supposed to tell you if you're left-brained or right-brained. I'm <b>exactly in the middle</b>, which is apparently pretty rare. That probably explains why my two best subjects in school were English and Math! And why I chose a career that's both highly creative and highly technical.</p>
-          <p class="about__aside" data-reveal><span aria-hidden="true">✦</span> Just for fun, of course. My real favourite subject? <b>Maths</b> — then <b>science</b>. I'm the kind of person who's drawn to intelligence.</p>
-          <div class="brain" data-brain data-reveal data-cursor="Slide" data-cursor-icon="slide">
-            <div class="brain__ends"><span><b>Logic</b>Math · Systems</span><span><b>Language</b>Words · Design</span></div>
-            <div class="brain__track"><span class="brain__tick"></span><span class="brain__knob"><span class="brain__me">Me</span></span></div>
-            <p class="brain__note" data-brain-note aria-live="polite">Drag me. I always come back to the middle.</p>
-          </div>
-        </div>
-      </div>
-
-      <ul class="stats">
-        <li class="stat" data-reveal data-tilt><b><span data-count="8">0</span>+</b><span>Years shipping enterprise Java</span></li>
-        <li class="stat" data-reveal data-tilt><b><span data-count="4">0</span>×</b><span>Promoted at one company</span></li>
-        <li class="stat" data-reveal data-tilt><b><span data-count="2">0</span></b><span>Logistics platforms architected</span></li>
-        <li class="stat" data-reveal data-tilt><b><span data-count="10">0</span>+</b><span>Frameworks developed</span></li>
-        <li class="stat" data-reveal data-tilt><b><span data-count="15">0</span>+</b><span>Partner integrations delivered</span></li>
-      </ul>
-    </section>
-
-    <!-- THE WHOLE CHAIN -->
-    <section class="section chain" id="chain">
-      <p class="eyebrow" data-reveal><span>02</span>The whole chain</p>
-      <h2 class="title" data-words>Not just ships. <em>The whole chain.</em></h2>
-      <p class="lede" data-reveal>Across the platforms I've built, the software covers logistics end to end — from master data and rates to orders, fleet, execution and invoicing — for every mode that moves a container.</p>
-
-      <ul class="modes" aria-label="Transport modes and sites">
-        <li class="mode" tabindex="0" style="--mc:#e76f51" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><g class="anim-drive"><rect class="fill" x="4" y="12" width="40" height="22" rx="2"/><path d="M4 12h40v22H4z M12 15v16 M20 15v16 M28 15v16 M36 15v16"/><path d="M44 18h12l8 9v7H44z"/><path d="M50 21h5l4 5h-9z"/><circle class="wheel" cx="14" cy="36" r="4"/><circle class="wheel" cx="52" cy="36" r="4"/></g></svg></span><b>Truck</b><span>Pre- and on-carriage, door to door.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#2a9d8f" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><path d="M0 39h76"/><g class="anim-drive"><rect class="fill" x="6" y="10" width="44" height="20" rx="2"/><path d="M6 10h44v20H6z M14 13v14 M22 13v14 M30 13v14 M38 13v14"/><path d="M2 30h60"/><circle class="wheel" cx="14" cy="34" r="3.5"/><circle class="wheel" cx="26" cy="34" r="3.5"/><circle class="wheel" cx="44" cy="34" r="3.5"/><circle class="wheel" cx="56" cy="34" r="3.5"/></g></svg></span><b>Rail</b><span>Intermodal trains and wagons.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#e9c46a" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><g class="anim-bob"><path class="fill" d="M2 26h70l-6 8H8z"/><path d="M2 26h70l-6 8H8z"/><rect x="10" y="14" width="24" height="12" rx="1.5"/><rect x="36" y="14" width="24" height="12" rx="1.5"/></g><path d="M0 39c6-3 10 3 16 0s10 3 16 0 10 3 16 0 10 3 16 0"/></svg></span><b>Barge</b><span>Inland waterways, river and canal.</span></li>
-        <li class="mode" tabindex="0" style="--mc:var(--c3)" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><g class="anim-bob"><path class="fill" d="M2 24h72l-8 10H10z"/><path d="M2 24h72l-8 10H10z"/><rect x="56" y="6" width="10" height="18" rx="1.5"/><path d="M10 24V16h12v8 M24 24V12h12v12 M38 24V16h12v8"/></g><path d="M0 39c6-3 10 3 16 0s10 3 16 0 10 3 16 0 10 3 16 0"/></svg></span><b>Sea</b><span>Deep-sea vessels and feeders.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#f4a261" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><path d="M0 38h76"/><g class="anim-drive"><path class="fill" d="M14 14h22v8h14v12H10V22h4z"/><path d="M14 14h22v8h14v12H10V22h4z M18 18h8"/><path d="M50 26h8"/><circle class="wheel" cx="20" cy="34" r="3.5"/><circle class="wheel" cx="40" cy="34" r="3.5"/></g></svg></span><b>Shunt</b><span>Yard moves on sidings and spurs.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#8ab17d" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><g class="anim-stack"><rect class="fill" x="6" y="24" width="30" height="12" rx="1.5"/><rect x="6" y="24" width="30" height="12" rx="1.5"/><rect x="38" y="24" width="30" height="12" rx="1.5"/><rect x="22" y="10" width="30" height="12" rx="1.5"/></g></svg></span><b>Depot</b><span>Empties, storage and repairs.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#c98a2b" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><path d="M8 38V6h58v32 M8 12h58"/><path d="M14 38h6 M54 38h6"/><g class="anim-swing"><path d="M38 12v10"/><rect class="fill" x="26" y="22" width="24" height="10" rx="1.5"/><rect x="26" y="22" width="24" height="10" rx="1.5"/></g></svg></span><b>Terminal</b><span>Gate, yard and gantry moves.</span></li>
-        <li class="mode" tabindex="0" style="--mc:#8a5a83" data-reveal><span class="mode__ic"><svg viewBox="0 0 76 42" aria-hidden="true"><path d="M18 38V8 M30 38V8 M12 8h56 M18 16h12"/><path d="M60 8v4"/><g class="anim-swing"><path d="M60 12v12"/><rect class="fill" x="50" y="24" width="20" height="9" rx="1.5"/><rect x="50" y="24" width="20" height="9" rx="1.5"/></g></svg></span><b>Port</b><span>Quay cranes, berths and vessels.</span></li>
-      </ul>
-
-      <div class="flow" data-flow>
-        <div class="flow__head"><b>From master data to invoice</b><span>Scroll to move the container · tap a step</span></div>
-        <div class="flow__rail">
-          <div class="flow__line" aria-hidden="true"><span></span></div>
-          <i class="flow__token" aria-hidden="true" data-flow-token></i>
-          <ol class="steps">
-            <li class="step" data-detail="Customers, locations, carriers, equipment and the reference data everything else depends on."><span class="step__dot">01</span><button type="button"><b>Master data</b><small>Customers, sites, equipment</small></button></li>
-            <li class="step" data-detail="Buy and sell rates, tariffs and surcharges by lane, mode and equipment."><span class="step__dot">02</span><button type="button"><b>Rates</b><small>Tariffs & surcharges</small></button></li>
-            <li class="step" data-detail="Sourcing capacity from carriers, hauliers, terminals and depots — tenders included."><span class="step__dot">03</span><button type="button"><b>Procurement</b><small>Capacity & tenders</small></button></li>
-            <li class="step" data-detail="Fast, accurate quotes for multi-leg, multi-mode moves, with cost and margin in view."><span class="step__dot">04</span><button type="button"><b>Quotation</b><small>Multi-leg pricing</small></button></li>
-            <li class="step" data-detail="From booking to order: what moves, when, where, and under which conditions."><span class="step__dot">05</span><button type="button"><b>Order</b><small>Booking to order</small></button></li>
-            <li class="step" data-detail="Planning across truck, rail, barge and sea — the cheapest sensible route, leg by leg."><span class="step__dot">06</span><button type="button"><b>Planning</b><small>Intermodal routing</small></button></li>
-            <li class="step" data-detail="Fleet management, dispatch, shunting, depot and terminal operations, and tracking."><span class="step__dot">07</span><button type="button"><b>Fleet & execution</b><small>Fleet · shunt · depot</small></button></li>
-            <li class="step" data-detail="Sales and purchase invoices that match what actually happened on the ground."><span class="step__dot">08</span><button type="button"><b>Invoicing</b><small>Sales & purchase</small></button></li>
-          </ol>
-        </div>
-        <div class="flow__detail" aria-live="polite"><span class="flow__detail-n" data-flow-n>01</span><div><b data-flow-name>Master data</b><p data-flow-text>Customers, locations, carriers, equipment and the reference data everything else depends on.</p></div></div>
-      </div>
-    </section>
-
-    <!-- TECH GALAXY: six constellations of tools, every one labelled -->
-    <section class="section galaxy" id="galaxy">
-      <div class="galaxy__head">
-        <div>
-          <p class="eyebrow" data-reveal><span>03</span>Tech galaxy</p>
-          <h2 class="title" data-words>Everything in my <em>toolbox</em>, in orbit.</h2>
-        </div>
-        <div class="galaxy__side" data-reveal>
-          <p class="lede">Six constellations of the tools I build with. <b>Highlighted</b> ones I use every day — hover or tap any tool to see where it fits.</p>
-          <div class="filters" role="group" aria-label="Show one area">
-            <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="chip" data-filter="backend" aria-pressed="false" style="--k:var(--c1)">Backend</button>
-            <button type="button" class="chip" data-filter="architecture" aria-pressed="false" style="--k:var(--c2)">Architecture</button>
-            <button type="button" class="chip" data-filter="cloud" aria-pressed="false" style="--k:var(--c3)">Cloud</button>
-            <button type="button" class="chip" data-filter="data" aria-pressed="false" style="--k:var(--c4)">Data</button>
-            <button type="button" class="chip" data-filter="devops" aria-pressed="false" style="--k:#c98a2b">DevOps</button>
-            <button type="button" class="chip" data-filter="ai" aria-pressed="false" style="--k:var(--c6)">AI &amp; ML</button>
-          </div>
-          <dl class="galaxy__stats">
-            <div><dt>Tools</dt><dd><span data-count="41">41</span></dd></div>
-            <div><dt>Areas</dt><dd><span data-count="6">6</span></dd></div>
-            <div><dt>Years shipping</dt><dd><span data-count="8">8</span>+</dd></div>
-          </dl>
-        </div>
-      </div>
-      <div class="skills" data-skills>
-        <article class="skill" data-cat="backend" style="--k:var(--c1)">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/></svg></span>
-            <div><h3>Backend Engineering</h3><p>Java services that run the business.</p></div>
-          </header>
-          <span class="skill__meta">Daily since 2018</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="My core language — daily since 2018." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="openjdk"></i>Java</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="The base of nearly every service I build." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="springboot"></i>Spring Boot</li>
-            <li class="tool" tabindex="0" style="--i:2" data-note="Logins, tokens and permissions." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="springsecurity"></i>Spring Security</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="Data access tuned for big data sets." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="hibernate"></i>Hibernate / JPA</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="Clear contracts between systems and partners." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="openapiinitiative"></i>REST APIs</li>
-            <li class="tool" tabindex="0" style="--i:5" data-note="Clean service-to-service calls." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg>OpenFeign</li>
-            <li class="tool" tabindex="0" style="--i:6" data-note="Builds, dependencies and multi-module projects." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="apachemaven"></i>Maven</li>
-            <li class="tool" tabindex="0" style="--i:7" data-note="The right structure makes the hard part easy." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/></svg>Data structures &amp; algorithms</li>
-          </ul>
-        </article>
-        <article class="skill" data-cat="architecture" style="--k:var(--c2)">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M9 9v12"/></svg></span>
-            <div><h3>Architecture &amp; System Design</h3><p>How the pieces fit — and keep fitting.</p></div>
-          </header>
-          <span class="skill__meta">Leading designs since 2022</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="Boxes and arrows that hold up in production." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M9 9v12"/></svg>System design</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="Small services, clear boundaries, independent deploys." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Microservices</li>
-            <li class="tool is-core" tabindex="0" style="--i:2" data-note="Many machines, behaving like one." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 0 4 0 2 2 0 1 0 -4 0M3 18a2 2 0 1 0 4 0 2 2 0 1 0 -4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0 -4 0M11 6.8 6 16.3M13 6.8l5 9.5M7 18h10"/></svg>Distributed systems</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="Services that react to events, loosely coupled." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Event-driven architecture</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="Code that speaks the language of logistics." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg>Domain-driven design</li>
-            <li class="tool" tabindex="0" style="--i:5" data-note="Proven shapes for recurring problems." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3 11 11H2zM13.5 7a4 4 0 1 0 8 0 4 4 0 1 0 -8 0M3 14h7v7H3zM14 14h7v7h-7z"/></svg>Design patterns</li>
-            <li class="tool" tabindex="0" style="--i:6" data-note="Who may do what, down to the field." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zM9 12l2 2 4-4"/></svg>RBAC / ACL</li>
-            <li class="tool" tabindex="0" style="--i:7" data-note="Stateless, signed identity between services." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="jsonwebtokens"></i>JWT</li>
-          </ul>
-        </article>
-        <article class="skill" data-cat="cloud" style="--k:var(--c3)">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/></svg></span>
-            <div><h3>Cloud &amp; Containers</h3><p>Cloud-native platforms on Google Cloud.</p></div>
-          </header>
-          <span class="skill__meta">In production on GCP</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="Where the cloud-native platforms run." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="googlecloud"></i>Google Cloud</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="The other kind of container — I ship those too." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="docker"></i>Docker</li>
-            <li class="tool" tabindex="0" style="--i:2" data-note="Orchestrating containers at scale." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="kubernetes"></i>Kubernetes</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="Serverless containers that scale on demand." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 10.5 4.25 4.25 0 0 0 7 19zM11 12.5v4l3.2-2z"/></svg>Cloud Run</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="Messaging between services, at any volume." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="googlepubsub"></i>Pub/Sub</li>
-            <li class="tool" tabindex="0" style="--i:5" data-note="Analytics across the whole operation." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="googlebigquery"></i>BigQuery</li>
-            <li class="tool" tabindex="0" style="--i:6" data-note="Durable files, documents and exports." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="googlecloudstorage"></i>Cloud Storage</li>
-          </ul>
-        </article>
-        <article class="skill" data-cat="data" style="--k:var(--c4)">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
-            <div><h3>Data &amp; Search</h3><p>Fast answers from large data sets.</p></div>
-          </header>
-          <span class="skill__meta">Search &amp; storage at scale</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="Relational data, carefully indexed." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="postgresql"></i>PostgreSQL</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="Fast search and filters over large data sets." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="elasticsearch"></i>Elasticsearch</li>
-            <li class="tool" tabindex="0" style="--i:2" data-note="Full-text search for the classic stack." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="apachesolr"></i>Apache Solr</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="Enterprise data, stored procedures and all." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>MSSQL</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="Hot data kept close, so screens fly." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="redis"></i>Redis / Memcache</li>
-            <li class="tool" tabindex="0" style="--i:5" data-note="Flexible documents when tables don’t fit." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>NoSQL</li>
-          </ul>
-        </article>
-        <article class="skill" data-cat="devops" style="--k:#c98a2b">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-2.2 0-4 1.8-4 4s1.8 4 4 4c3.5 0 6.5-8 10-8 2.2 0 4 1.8 4 4s-1.8 4-4 4c-3.5 0-6.5-8-10-8z"/></svg></span>
-            <div><h3>DevOps &amp; Tooling</h3><p>From commit to production, automatically.</p></div>
-          </header>
-          <span class="skill__meta">CI/CD on every change</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="Every change reviewed and traceable." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="git"></i>Git</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="Pipelines that build, test and deploy." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="jenkins"></i>Jenkins</li>
-            <li class="tool" tabindex="0" style="--i:2" data-note="CI/CD that lives right next to the code." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="githubactions"></i>GitHub Actions</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="From merge request to production." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="gitlab"></i>GitLab CI</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="APIs documented and testable." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="swagger"></i>Swagger / OpenAPI</li>
-            <li class="tool" tabindex="0" style="--i:5" data-note="Where most of my day happens." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="intellijidea"></i>IntelliJ IDEA</li>
-            <li class="tool" tabindex="0" style="--i:6" data-note="Where it all started." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="eclipseide"></i>Eclipse</li>
-          </ul>
-        </article>
-        <article class="skill" data-cat="ai" style="--k:var(--c6)">
-          <header class="skill__head">
-            <span class="skill__orbit" aria-hidden="true"><svg class="skill__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
-            <div><h3>AI &amp; Machine Learning</h3><p>What’s next — and the tools to explore it.</p></div>
-          </header>
-          <span class="skill__meta">The next port</span>
-          <ul class="skill__tools">
-            <li class="tool is-core" tabindex="0" style="--i:0" data-note="Agents and automation inside dependable systems." data-cursor="" data-cursor-icon="info"><svg class="tool__line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg>GenAI &amp; LLMs</li>
-            <li class="tool is-core" tabindex="0" style="--i:1" data-note="Scripts, data work and ML experiments." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="python"></i>Python</li>
-            <li class="tool" tabindex="0" style="--i:2" data-note="Computer-vision experiments." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="opencv"></i>OpenCV</li>
-            <li class="tool" tabindex="0" style="--i:3" data-note="Browser automation — my first internship project." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="selenium"></i>Selenium</li>
-            <li class="tool" tabindex="0" style="--i:4" data-note="The web side of things." data-cursor="" data-cursor-icon="info"><i class="tool__ic" data-si="javascript"></i>JavaScript</li>
-          </ul>
-        </article>
-      </div>
-      <div class="skill-tip" data-skill-tip role="status" aria-live="polite"><b></b><span></span><p></p></div>
-    </section>
-
-    <!-- VOYAGE -->
-    <section class="voyage" id="voyage">
-      <div class="voyage__pin">
-        <div class="voyage__head">
-          <p class="eyebrow"><span>04</span>The voyage</p>
-          <h2 class="title">Eight ports, <em>one ship.</em></h2>
-        </div>
-        <div class="voyage__viewport">
-          <div class="voyage__track" data-voyage-track>
-            <svg class="voyage__sea" data-voyage-svg aria-hidden="true"><path class="voyage__route" data-voyage-route/><path class="voyage__route voyage__route--done" data-voyage-done/></svg>
-            <svg class="voyage__boat" data-voyage-boat viewBox="-24 -20 48 34" aria-hidden="true"><path class="hull" d="M-22 2h44l-7 10h-30z"/><rect class="c1" x="-14" y="-7" width="9" height="8" rx="1.2"/><rect class="c2" x="-4" y="-7" width="9" height="8" rx="1.2"/><rect class="c3" x="-9" y="-15" width="9" height="8" rx="1.2"/><rect class="bridge" x="8" y="-11" width="7" height="12" rx="1.2"/></svg>
-            <ol class="ports">
-              <li class="port" data-port-i="0"><span class="port__dot"></span><div class="port__card"><p class="port__when">2014</p><h3>Set sail</h3><p>B.Tech, Computer Science at FISAT — GPA 8.5. Best subjects: English &amp; Math.</p></div></li>
-              <li class="port" data-port-i="1"><span class="port__dot"></span><div class="port__card"><p class="port__when">May 2017</p><h3>First harbour · TCS</h3><p>Internship: a cross-browser Selenium tool that captures any element's locators.</p></div></li>
-              <li class="port" data-port-i="2"><span class="port__dot"></span><div class="port__card"><p class="port__when">Jun 2018</p><h3>Associate Software Engineer</h3><p>Joined Rappit. Java, Spring and my first enterprise logistics platform.</p></div></li>
-              <li class="port" data-port-i="3"><span class="port__dot"></span><div class="port__card"><p class="port__when">Jan 2020</p><h3>Software Engineer</h3><p>Data structures, algorithms and the core framework every module runs on.</p></div></li>
-              <li class="port" data-port-i="4"><span class="port__dot"></span><div class="port__card"><p class="port__when">Jan 2022</p><h3>Team Lead</h3><p>Leading the team that ships it — Core Java, delivery and code reviews.</p></div></li>
-              <li class="port" data-port-i="5"><span class="port__dot"></span><div class="port__card"><p class="port__when">Jan 2023</p><h3>Technical Lead</h3><p>Owning platforms end to end: design, integrations, CI/CD and performance.</p></div></li>
-              <li class="port port--now" data-port-i="6"><span class="port__dot"></span><div class="port__card"><p class="port__when"><i></i>Jan 2024 — now</p><h3>Associate Solution Architect</h3><p>Architecture, solution design and cloud-native platforms on Google Cloud.</p></div></li>
-              <li class="port port--next" data-port-i="7"><span class="port__dot"></span><div class="port__card"><p class="port__when">Next port</p><h3>GenAI &amp; LLM apps</h3><p>Where agents and automation fit inside dependable enterprise systems.</p></div></li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WORK -->
-    <section class="section work" id="work">
-      <p class="eyebrow" data-reveal><span>05</span>Selected work</p>
-      <h2 class="title" data-words>Two platforms that <em>move the world's boxes.</em></h2>
-      <p class="lede" data-reveal>Tilt a card with your cursor — or tap it to look under the hood.</p>
-
-      <div class="holo-grid">
-        <article class="holo" data-holo tabindex="0" role="button" aria-label="Cloud-native logistics platform — flip to see under the hood" data-cursor="Flip" style="--h1:#2a9d8f;--h2:#e9c46a">
-          <div class="holo__inner">
-            <div class="holo__face holo__face--front">
-              <span class="holo__glare" aria-hidden="true"></span>
-              <div class="holo__top"><span class="pill pill--live"><i></i>Ongoing</span><span class="holo__no">01</span></div>
-              <h3 class="holo__title">Cloud-native logistics platform</h3>
-              <p class="holo__role">Solution Architect · Google Cloud</p>
-              <p class="holo__text">A modern platform for planning, pricing and tracking container movements — microservices, event-driven, built for scale.</p>
-              <ul class="holo__metrics"><li><b>RBAC</b><span>at runtime</span></li><li><b>Multi-leg</b><span>routing &amp; cost</span></li><li><b>Cloud Run</b><span>serverless</span></li></ul>
-              <div class="holo__logos" data-logos="openjdk springboot postgresql elasticsearch googlepubsub googlecloud docker"></div>
-              <p class="holo__flip">Under the hood ↻</p>
-            </div>
-            <div class="holo__face holo__face--back">
-              <p class="holo__k">Under the hood</p>
-              <div class="flowline" aria-label="Clients, gateway, services, Pub/Sub, data">
-                <span>Clients</span><i></i><span>Gateway</span><i></i><span class="is-hot">Services</span><i></i><span>Pub/Sub</span><i></i><span>Data</span>
-              </div>
-              <ul class="holo__list">
-                <li>A fully dynamic <b>RBAC engine</b> — roles change without code changes.</li>
-                <li>The <b>cost and route optimisation</b> engine for multi-leg moves.</li>
-                <li>Event-driven integration via <b>Pub/Sub and a transactional outbox</b>.</li>
-                <li><b>CI/CD and engineering standards</b> that sped up every release.</li>
-              </ul>
-              <p class="holo__flip">Back to the front ↻</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="holo" data-holo tabindex="0" role="button" aria-label="Integrated transport management — flip to see under the hood" data-cursor="Flip" style="--h1:#e76f51;--h2:#264653">
-          <div class="holo__inner">
-            <div class="holo__face holo__face--front">
-              <span class="holo__glare" aria-hidden="true"></span>
-              <div class="holo__top"><span class="pill">Delivered</span><span class="holo__no">02</span></div>
-              <h3 class="holo__title">Integrated transport management</h3>
-              <p class="holo__role">Technical Lead · end to end</p>
-              <p class="holo__text">One system for procurement, sales, operations, finance and customer portals — from the first quote to the final invoice.</p>
-              <ul class="holo__metrics"><li><b>5+</b><span>integrations</span></li><li><b>Sharded</b><span>Solr search</span></li><li><b>1</b><span>data model</span></li></ul>
-              <div class="holo__logos" data-logos="openjdk hibernate apachesolr jenkins git"></div>
-              <p class="holo__flip">Under the hood ↻</p>
-            </div>
-            <div class="holo__face holo__face--back">
-              <p class="holo__k">Under the hood</p>
-              <div class="flowline" aria-label="Portals, API, core modules, search and cache, partners">
-                <span>Portals</span><i></i><span>API</span><i></i><span class="is-hot">Core</span><i></i><span>Search</span><i></i><span>Partners</span>
-              </div>
-              <ul class="holo__list">
-                <li>The <b>base framework</b> every module runs on — search, caching, ACL, locking, job engine.</li>
-                <li>The <b>quotation and business-rules engine</b> for procurement, sales and tenders.</li>
-                <li><b>Partner integrations</b>: route suggestions, carrier booking, tracking, documents.</li>
-                <li><b>Solr sharding and caching</b> for large, fast-growing data.</li>
-              </ul>
-              <p class="holo__flip">Back to the front ↻</p>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- PLAY: Stack Overflow -->
-    <section class="section play" id="play">
-      <div class="play__head">
-        <p class="eyebrow" data-reveal><span>06</span>Take a break</p>
-        <h2 class="title" data-words>Stack <em>Overflow</em>.</h2>
-        <p class="lede" data-reveal>Drop each container on the stack. Overhangs fall into the sea. Every few levels unlocks something about me.</p>
-        <ul class="play__keys" data-reveal><li><kbd>Click</kbd> / <kbd>Tap</kbd> / <kbd>Space</kbd> to drop</li><li>Perfect drops grow the stack back</li></ul>
-      </div>
-      <div class="play__board">
-        <canvas class="play__canvas" data-game aria-label="Stack Overflow game. Press space or tap to drop the moving container." role="img" tabindex="0" data-cursor="Drop"></canvas>
-        <div class="play__hud" aria-live="polite"><div><span>Stack</span><b data-score>0</b></div><div><span>Best</span><b data-best>0</b></div></div>
-        <p class="play__perfect" data-perfect>Perfect!</p>
-        <div class="play__toast" data-toast role="status" aria-live="polite"></div>
-        <div class="play__overlay" data-overlay>
-          <p class="play__over-k" data-over-k>Ready?</p>
-          <p class="play__over-t" data-over-t>Stack containers as high as you can.</p>
-          <button type="button" class="btn btn--primary" data-start data-cursor="Play">Start stacking <span aria-hidden="true">▶</span></button>
-        </div>
-      </div>
-      <ol class="unlocks" data-unlocks aria-label="Facts you unlock while playing"></ol>
-    </section>
-
-    <!-- HOW I THINK: a card deck -->
-    <section class="section think" id="think">
-      <p class="eyebrow" data-reveal><span>07</span>How I think</p>
-      <h2 class="title" data-words>Six cards I <em>always</em> play.</h2>
-      <p class="lede" data-reveal>Swipe the top card away — or use the arrows.</p>
-      <div class="deck" data-deck data-cursor="Drag a card" data-cursor-icon="grab">
-        <article class="dcard" style="--dc:#e76f51"><span class="dcard__n">01</span><p class="dcard__t">Complexity should be managed, not passed to the user.</p><span class="dcard__s">Simple outside, smart inside.</span></article>
-        <article class="dcard" style="--dc:#2a9d8f"><span class="dcard__n">02</span><p class="dcard__t">Design for change.</p><span class="dcard__s">Boundaries follow the business.</span></article>
-        <article class="dcard" style="--dc:#264653"><span class="dcard__n">03</span><p class="dcard__t">Automate what repeats.</p><span class="dcard__s">CI/CD on every change.</span></article>
-        <article class="dcard" style="--dc:#c98a2b"><span class="dcard__n">04</span><p class="dcard__t">Observe everything that matters.</p><span class="dcard__s">Logs and metrics from day one.</span></article>
-        <article class="dcard" style="--dc:#5f8a55"><span class="dcard__n">05</span><p class="dcard__t">Scale without losing simplicity.</p><span class="dcard__s">Async by default.</span></article>
-        <article class="dcard" style="--dc:#8a5a83"><span class="dcard__n">06</span><p class="dcard__t">Brain before bytes.</p><span class="dcard__s">Think it through, then type.</span></article>
-      </div>
-      <div class="deck__nav"><button type="button" class="round" data-deck-prev aria-label="Previous card">←</button><span data-deck-count>1 / 6</span><button type="button" class="round" data-deck-next aria-label="Next card">→</button></div>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="section contact" id="contact">
-      <p class="eyebrow" data-reveal><span>08</span>Contact</p>
-      <h2 class="contact__title" data-words>Got cargo? <em>Let's ship it.</em></h2>
-      <p class="lede" data-reveal>Have a system to design, scale or untangle? Load a message and I'll sail it home.</p>
-      <div class="dock" data-reveal>
-        <div class="dock__sea" aria-hidden="true">
-          <svg class="dock__ship" data-dock-ship viewBox="0 0 120 60"><path class="hull" d="M4 34h112l-14 20H18z"/><rect class="bridge" x="88" y="12" width="14" height="22" rx="2"/><rect class="slot" x="22" y="20" width="18" height="14" rx="2"/><rect class="slot" x="44" y="20" width="18" height="14" rx="2"/><rect class="slot slot--msg" x="66" y="20" width="18" height="14" rx="2" data-msg-slot/></svg>
-          <i class="dock__wave"></i>
-        </div>
-        <button class="btn btn--primary btn--big" type="button" data-ship-msg data-magnetic data-cursor="Ship it"><span class="cargo" aria-hidden="true" data-cargo></span>Ship a message <span aria-hidden="true">→</span></button>
-      </div>
-      <ul class="contact__links">
-        <li><a href="mailto:sainjalpoly123@gmail.com" data-cursor="Write">Email</a></li>
-        <li><a href="https://www.linkedin.com/in/sainjal-poly/" target="_blank" rel="noopener" data-cursor="Open">LinkedIn</a></li>
-        <li><a href="https://github.com/sainjalpolys" target="_blank" rel="noopener" data-cursor="Open">GitHub</a></li>
-        <li><a href="attachments/Sainjal_Poly_Resume.pdf" target="_blank" rel="noopener" data-cv-open data-cursor="View">Résumé</a></li>
-      </ul>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <span>© <span data-year>2026</span> Sainjal Poly · Kerala, India</span>
-    <span class="footer__egg">Psst — type <kbd>docker</kbd> anywhere.</span>
-    <a href="#top" data-cursor="Top">Back to the port ↑</a>
-  </footer>
-
-  <dialog class="sheet" data-sheet aria-labelledby="sheet-title">
-    <div class="sheet__inner">
-      <button class="sheet__close" type="button" data-sheet-close aria-label="Close">✕</button>
-      <p class="sheet__k">Message docked 🚢</p>
-      <h2 class="sheet__title" id="sheet-title" tabindex="-1" autofocus>Say hello.</h2>
-      <p class="sheet__text">I usually reply within a day.</p>
-      <ul class="sheet__list">
-        <li><span>Email</span><a href="mailto:sainjalpoly123@gmail.com">sainjalpoly123@gmail.com</a><button class="chip" type="button" data-copy="sainjalpoly123@gmail.com">Copy</button></li>
-        <li><span>Phone</span><a href="tel:+918281506352">+91 82815 06352</a></li>
-        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/sainjal-poly/" target="_blank" rel="noopener">in/sainjal-poly</a></li>
-        <li><span>GitHub</span><a href="https://github.com/sainjalpolys" target="_blank" rel="noopener">github.com/sainjalpolys</a></li>
-        <li><span>Résumé</span><a href="attachments/Sainjal_Poly_Resume.pdf" target="_blank" rel="noopener" data-cv-open>View</a><a href="attachments/Sainjal_Poly_Resume.pdf" download>Download PDF</a></li>
-      </ul>
-    </div>
-  </dialog>
-
-  <!-- Résumé viewer: the PDF, drawn on the page -->
-  <dialog class="cv" data-cv aria-label="Résumé">
-    <div class="cv__panel">
-      <header class="cv__bar">
-        <p class="cv__title"><span class="cv__dot" aria-hidden="true"></span><b>Résumé</b><small>Sainjal Poly · Solution Architect</small></p>
-        <div class="cv__actions">
-          <a class="cv__btn" href="attachments/Sainjal_Poly_Resume.pdf" target="_blank" rel="noopener" data-cursor="Open">Open <span aria-hidden="true">↗</span></a>
-          <a class="cv__btn cv__btn--primary" href="attachments/Sainjal_Poly_Resume.pdf" download data-cursor="Download">Download <span aria-hidden="true">↓</span></a>
-          <button class="cv__close" type="button" data-cv-close aria-label="Close résumé">✕</button>
-        </div>
-      </header>
-      <div class="cv__pages" data-cv-pages data-lenis-prevent tabindex="0" aria-label="Résumé pages">
-        <p class="cv__status" data-cv-status>Unpacking the résumé…</p>
-      </div>
-    </div>
-  </dialog>
-
-  <div class="rain" data-rain aria-hidden="true"></div>
-
-  <script type="module">
-    // Three.js loads as a module from the CDN and hands itself to the classic scripts.
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-    window.THREE = THREE;
-    window.dispatchEvent(new Event('three-ready'));
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
-  <script defer src="assets/js/icons.js"></script>
-  <script defer src="assets/js/main.js"></script>
+  </noscript>
 </body>
 </html>

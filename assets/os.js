@@ -84,18 +84,21 @@
     versionLabels: { v1: 'The original — photo & Bootstrap', v2: 'Editorial — serif & circuits', v3: 'System — boot screen & HUD', v4: 'Cargo — 3D port & a game', v5: 'Desktop — the one you are in' }
   };
 
+
   /* ================= Helpers ================= */
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var root = document.documentElement;
   var mobileQuery = window.matchMedia('(max-width: 767px)');
+  var lightQuery = window.matchMedia('(prefers-color-scheme: light)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function isMobile() { return mobileQuery.matches; }
   function store(kind) {
     return {
       get: function (k) { try { return window[kind].getItem(k); } catch (e) { return null; } },
-      set: function (k, v) { try { window[kind].setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
+      set: function (k, v) { try { window[kind].setItem(k, v); } catch (e) { /* storage blocked: settings just won't stick */ } },
+      del: function (k) { try { window[kind].removeItem(k); } catch (e) { /* ignore */ } }
     };
   }
   var local = store('localStorage'), session = store('sessionStorage');
@@ -109,38 +112,145 @@
   function currentVersion() { var m = location.pathname.match(/\/(v\d+)\//); return m ? m[1] : ''; }
   function versions() {
     var list = window.PORTFOLIO_VERSIONS || ['v1', 'v2', 'v3', 'v4', 'v5'];
-    var me = currentVersion() || (window.PORTFOLIO_DEFAULT === 'v5' ? 'v5' : '');
-    return list.filter(function (v) { return v !== me && v !== 'v5'; });
+    return list.filter(function (v) { return v !== 'v5' && v !== currentVersion(); });
+  }
+  function timeStr(d, tz) {
+    try { return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', timeZone: tz }); } catch (e) { return d.toLocaleTimeString(); }
   }
 
+  /* ================= Icons =================
+     Big Sur-style, drawn from scratch. Gradients live once in DEFS: gradients inside a
+     display:none SVG don't paint in Chrome, so icons must not carry their own. */
+
+  var FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Segoe UI',sans-serif";
+  function lin(id, a, b, x2, y2) { return '<linearGradient id="os-' + id + '" x1="0" y1="0" x2="' + (x2 || 0) + '" y2="' + (y2 == null ? 1 : y2) + '"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; }
+  var DEFS = '<svg class="svg-defs" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="os-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="os-orb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8ad8"/><stop offset=".35" stop-color="#a35bff"/><stop offset=".7" stop-color="#2f7bff"/><stop offset="1" stop-color="#00d4ff"/></radialGradient>' +
+    lin('light', '#ffffff', '#e2e3e8') + lin('white', '#ffffff', '#efeff2') + lin('avatar', '#5ac8fa', '#5856d6', 1, 1) +
+    lin('red', '#ff6b5e', '#e5342a') + lin('fback', '#5cb4f2', '#2b84d4') + lin('ffront', '#a8ddff', '#5db5f4') +
+    lin('metal', '#f2f3f6', '#a6a9b1') + lin('gear', '#8d9098', '#45484f') + lin('term', '#4b4b50', '#141416') +
+    lin('paper', '#fffef8', '#efece0') + lin('yellow', '#ffe36b', '#f5c200') + lin('blue', '#70d2ff', '#1677f2') +
+    lin('globe', '#55c8ff', '#0a58d0', 1, 1) + lin('dark', '#5a5a60', '#232326') + lin('black', '#2c2c30', '#000000') +
+    lin('pink', '#ff6f91', '#fa2d55') + lin('glass', 'rgba(232,236,244,.75)', 'rgba(150,160,178,.7)') +
+    lin('b1', '#5ac8fa', '#0a84ff') + lin('b2', '#5fe08a', '#28b14c') + lin('b3', '#ffc35a', '#ff8a00') + lin('b4', '#d58bff', '#9b4dff') +
+    '</defs></svg>';
+  function sq(fill) { return '<rect x="6" y="6" width="88" height="88" rx="20" fill="' + fill + '"/>'; }
+  var GLOSS = '<rect x="6" y="6" width="88" height="88" rx="20" fill="url(#os-gloss)"/><rect x="6.4" y="6.4" width="87.2" height="87.2" rx="19.6" fill="none" stroke="rgba(0,0,0,.14)" stroke-width=".8"/>';
+  var BAND = 'M6 32V26A20 20 0 0 1 26 6H74A20 20 0 0 1 94 26V32Z';
   var ICONS = {
-    about: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-    experience: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
-    projects: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    skills: '<path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
-    terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
-    notes: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-    resume: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-    browser: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
+    about: sq('url(#os-light)') + '<circle cx="50" cy="42" r="23" fill="url(#os-avatar)"/><circle cx="50" cy="35" r="8.5" fill="#fff"/>' +
+      '<path d="M34.5 57.5q0-13 15.5-13t15.5 13a23 23 0 0 1-31 0z" fill="#fff"/>' +
+      '<rect x="29" y="71" width="42" height="4.5" rx="2.25" fill="#a9acb6"/><rect x="36" y="79.5" width="28" height="3.5" rx="1.75" fill="#cbcdd4"/>',
+    experience: sq('url(#os-white)') + '<path d="' + BAND + '" fill="url(#os-red)"/>' +
+      '<text x="50" y="25" text-anchor="middle" font-family="' + FONT + '" font-size="12.5" font-weight="700" letter-spacing="1.5" fill="#fff">JUN</text>' +
+      '<text x="50" y="78" text-anchor="middle" font-family="' + FONT + '" font-size="42" font-weight="300" fill="#1d1d1f">18</text>',
+    projects: sq('url(#os-light)') + '<path d="M19 32a5 5 0 0 1 5-5h14.5l5.5 5.5h32a5 5 0 0 1 5 5V70a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5z" fill="url(#os-fback)"/>' +
+      '<path d="M17 43a5 5 0 0 1 5-5h56a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z" fill="url(#os-ffront)"/>' +
+      '<path d="M22 41.5h56" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>',
+    skills: sq('url(#os-white)') + '<path d="M20 78h60" stroke="#d3d5db" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="22" y="50" width="11" height="26" rx="3.5" fill="url(#os-b1)"/><rect x="37" y="34" width="11" height="42" rx="3.5" fill="url(#os-b2)"/>' +
+      '<rect x="52" y="44" width="11" height="32" rx="3.5" fill="url(#os-b3)"/><rect x="67" y="24" width="11" height="52" rx="3.5" fill="url(#os-b4)"/>',
+    terminal: sq('url(#os-term)') + '<rect x="12" y="12" width="76" height="76" rx="14" fill="none" stroke="rgba(255,255,255,.08)"/>' +
+      '<text x="20" y="45" font-family="Menlo,Consolas,monospace" font-size="21" font-weight="700" fill="#f5f5f7">&gt;_</text>',
+    notes: sq('url(#os-paper)') + '<path d="' + BAND + '" fill="url(#os-yellow)"/><path d="M6 32.5H94" stroke="#bf9a00" stroke-width="1.3" stroke-dasharray="1.6 2.6"/>' +
+      '<path d="M18 46H82M18 57H82M18 68H82M18 79H62" stroke="#d6d2c4" stroke-width="1.8" stroke-linecap="round"/>',
+    resume: sq('url(#os-light)') + '<path d="M27 15h31l16 16v54H27z" fill="#fff" stroke="#cfd1d8"/><path d="M58 15v16h16" fill="#eceef2" stroke="#cfd1d8"/>' +
+      '<circle cx="38" cy="30" r="6" fill="url(#os-avatar)"/><path d="M33 45h32M33 52h32M33 59h24M33 66h20" stroke="#c4c7cf" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<rect x="51" y="64" width="32" height="18" rx="5" fill="url(#os-red)"/><text x="67" y="77" text-anchor="middle" font-family="' + FONT + '" font-size="11" font-weight="800" fill="#fff">CV</text>',
+    mail: sq('url(#os-blue)') + '<rect x="19" y="29" width="62" height="42" rx="5" fill="#fff"/>' +
+      '<path d="M21 68l21-17M79 68L58 51" stroke="#e2e9f3" stroke-width="2"/><path d="M21 31.5l29 21.5 29-21.5" fill="none" stroke="#bfd0e6" stroke-width="2.6" stroke-linejoin="round"/>',
+    browser: sq('url(#os-light)') + '<circle cx="50" cy="50" r="30" fill="url(#os-globe)"/>' +
+      '<g fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.7"><ellipse cx="50" cy="50" rx="12.5" ry="30"/><path d="M50 20v60M20 50h60M24.5 35h51M24.5 65h51"/></g>' +
+      '<ellipse cx="40" cy="34" rx="12" ry="6.5" fill="rgba(255,255,255,.28)" transform="rotate(-25 40 34)"/>',
+    settings: sq('url(#os-metal)') + '<circle cx="50" cy="50" r="25" fill="none" stroke="url(#os-gear)" stroke-width="12" stroke-dasharray="6.5 6.59"/>' +
+      '<circle cx="50" cy="50" r="22" fill="url(#os-gear)"/><circle cx="50" cy="50" r="15" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>' +
+      '<circle cx="50" cy="50" r="8.5" fill="url(#os-metal)"/>',
+    music: sq('url(#os-pink)') + '<path d="M42 28l28-6v38" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M42 28v38" stroke="#fff" stroke-width="6" stroke-linecap="round"/><ellipse cx="35" cy="67" rx="9" ry="7.5" fill="#fff"/><ellipse cx="63" cy="61" rx="9" ry="7.5" fill="#fff"/>',
+    assistant: sq('url(#os-black)') + '<circle cx="50" cy="50" r="27" fill="url(#os-orb)"/>' +
+      '<path d="M26 52c8-10 16 8 24-2s16 10 24 0" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M28 46c7 6 13-8 22 0s15-6 22 2" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.2" stroke-linecap="round"/>',
+    launchpad: sq('url(#os-dark)') + [['#ff5f57', 24, 24], ['#febc2e', 43, 24], ['#28c840', 62, 24], ['#5ac8fa', 24, 43], ['#af52de', 43, 43], ['#ff9f0a', 62, 43], ['#0a84ff', 24, 62], ['#ff375f', 43, 62], ['#30d158', 62, 62]]
+      .map(function (c) { return '<rect x="' + c[1] + '" y="' + c[2] + '" width="14" height="14" rx="4" fill="' + c[0] + '"/>'; }).join(''),
+    trash: '<rect x="22" y="18" width="56" height="9" rx="4.5" fill="url(#os-metal)" stroke="rgba(0,0,0,.15)"/>' +
+      '<path d="M26 28h48l-5 56a5 5 0 0 1-5 4.6H36a5 5 0 0 1-5-4.6z" fill="url(#os-glass)" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>' +
+      '<path d="M39 35l1.6 46M50 35v46M61 35l-1.6 46" stroke="rgba(255,255,255,.65)" stroke-width="1.6" stroke-linecap="round"/>'
   };
-  function icon(id) { return '<span class="app-icon ic-' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[id] + '</svg></span>'; }
+  function icon(id) {
+    return '<span class="app-icon"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + ICONS[id] + (id === 'trash' ? '' : GLOSS) + '</svg></span>';
+  }
+
+  /* ================= Settings (appearance, accent, wallpaper, dock) ================= */
+
+  var WALLS = [['harbour', 'Harbour'], ['interchange', 'Interchange'], ['dusk', 'Dusk']];
+  var ACCENTS = [['#0a84ff', 'Blue'], ['#bf5af2', 'Purple'], ['#ff375f', 'Pink'], ['#ff453a', 'Red'], ['#ff9f0a', 'Orange'], ['#30d158', 'Green'], ['#8e8e93', 'Graphite']];
+  var settings = {
+    theme: local.get('os-theme') || 'auto',
+    wall: local.get('os-wall') || 'harbour',
+    accent: local.get('os-accent') || '#0a84ff',
+    dockSize: +(local.get('os-dock-size') || 56),
+    magnify: local.get('os-magnify') !== 'off'
+  };
+  function applyTheme() {
+    var t = settings.theme === 'auto' ? (lightQuery.matches ? 'light' : 'dark') : settings.theme;
+    root.setAttribute('data-theme', t);
+    emit('settings');
+  }
+  function setTheme(t) {
+    settings.theme = t || (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    local.set('os-theme', settings.theme); applyTheme();
+  }
+  function setWall(w) {
+    if (!w) { var i = WALLS.map(function (x) { return x[0]; }).indexOf(settings.wall); w = WALLS[(i + 1) % WALLS.length][0]; }
+    settings.wall = w; root.setAttribute('data-wall', w); local.set('os-wall', w); emit('settings');
+  }
+  function setAccent(c) { settings.accent = c; root.style.setProperty('--accent', c); local.set('os-accent', c); emit('settings'); }
+  function setDock(size, magnify) {
+    if (size != null) { settings.dockSize = size; local.set('os-dock-size', size); }
+    if (magnify != null) { settings.magnify = magnify; local.set('os-magnify', magnify ? 'on' : 'off'); }
+    fitDock(); emit('settings');
+  }
+  function resetSettings() {
+    ['os-theme', 'os-wall', 'os-accent', 'os-dock-size', 'os-magnify'].forEach(local.del);
+    settings = { theme: 'auto', wall: 'harbour', accent: '#0a84ff', dockSize: 56, magnify: true };
+    setAccent(settings.accent); setWall('harbour'); applyTheme(); fitDock();
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen().catch(function () { toast('Full screen', 'Your browser blocked full screen here.', 'settings'); }); }
+    else document.exitFullscreen();
+  }
+
+  /* Tiny event bus so open windows (Settings, Control Centre, Music) refresh when state changes. */
+  var listeners = {};
+  function on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); }
+  function emit(name) { (listeners[name] || []).forEach(function (fn) { try { fn(); } catch (e) { /* a closed window's listener */ } }); }
 
   /* ================= Apps ================= */
 
   var APPS = {
-    about:      { title: 'About Me',         w: 640, h: 560, render: renderAbout },
-    experience: { title: 'Experience',       w: 760, h: 520, render: renderExperience },
-    projects:   { title: 'Projects',         w: 780, h: 580, render: renderProjects },
-    skills:     { title: 'Skills',           w: 720, h: 500, render: renderSkills },
-    terminal:   { title: 'Terminal',         w: 680, h: 430, render: renderTerminal },
-    notes:      { title: 'Notes',            w: 760, h: 540, render: renderNotes },
-    resume:     { title: 'Résumé.pdf',       w: 720, h: 680, render: renderResume },
+    about:      { title: 'About Me', w: 640, h: 560, render: renderAbout },
+    experience: { title: 'Experience', w: 760, h: 520, render: renderExperience },
+    projects:   { title: 'Projects', w: 780, h: 580, render: renderProjects },
+    skills:     { title: 'Skills', w: 720, h: 500, render: renderSkills },
+    notes:      { title: 'Notes', w: 760, h: 540, render: renderNotes },
+    music:      { title: 'Music', w: 720, h: 470, render: renderMusic },
+    terminal:   { title: 'Terminal', w: 680, h: 430, render: renderTerminal },
+    browser:    { title: 'Portfolio Versions', label: 'Versions', w: 980, h: 640, render: renderBrowser },
+    resume:     { title: 'Résumé.pdf', label: 'Résumé', w: 720, h: 680, render: renderResume },
     mail:       { title: 'New Message', label: 'Contact', w: 600, h: 500, render: renderMail },
-    browser:    { title: 'Portfolio Versions', w: 980, h: 640, render: renderBrowser }
+    settings:   { title: 'Settings', w: 780, h: 540, render: renderSettings }
   };
-  var DOCK = ['about', 'experience', 'projects', 'skills', 'notes', '|', 'terminal', 'browser', 'resume', 'mail'];
+  /* Things that live in the dock or Launchpad but aren't windows. */
+  var SPECIAL = {
+    launchpad: { label: 'Launchpad', run: function () { toggleLaunchpad(); } },
+    assistant: { label: 'Sai', run: function () { toggleSai(true); } },
+    trash: { label: 'Trash', run: function () { toast('Trash is empty', 'Nothing gets thrown away here — everything ships.', 'trash'); } }
+  };
+  var DOCK = ['launchpad', 'about', 'experience', 'projects', 'skills', 'notes', 'music', '|', 'terminal', 'browser', 'resume', 'mail', 'assistant', 'settings', '|', 'trash'];
   var DESKTOP_ICONS = [['resume', 'Résumé.pdf'], ['projects', 'Projects'], ['terminal', 'Terminal'], ['browser', 'Other versions']];
+  function label(id) { return SPECIAL[id] ? SPECIAL[id].label : (APPS[id].label || APPS[id].title); }
+  function launch(id, opts) { if (SPECIAL[id]) SPECIAL[id].run(); else openApp(id, opts); }
 
   function renderAbout(body) {
     body.classList.add('pad');
@@ -280,7 +390,7 @@
 
   function renderBrowser(body) {
     body.innerHTML = '<div class="browser"><div class="toolbar"><div class="address">sainjalpolys.github.io</div>' +
-      '<a class="btn" target="_blank" rel="noopener" href="/">Open in new tab</a></div><div class="bookmarks"></div><div class="start"></div></div>';
+      '<a class="btn" target="_blank" rel="noopener" href="/">Open in new tab</a></div><div class="bookmarks"></div></div>';
     var wrap = $('.browser', body), marks = $('.bookmarks', body), address = $('.address', body), newTab = $('.toolbar a', body);
     var list = versions();
     function go(v) {
@@ -302,8 +412,209 @@
     }
     var home = el('button', '', 'Start'); home.dataset.v = ''; home.addEventListener('click', function () { go(''); }); marks.appendChild(home);
     list.forEach(function (v) { var b = el('button', '', v); b.dataset.v = v; b.addEventListener('click', function () { go(v); }); marks.appendChild(b); });
-    $('.start', wrap).remove();
     go('');
+  }
+
+  function renderSettings(body) {
+    var panes = ['Appearance', 'Wallpaper', 'Desktop & Dock', 'About'];
+    body.innerHTML = '<div class="split settings"><nav class="side" aria-label="Settings"><div class="side-search">Settings</div></nav><section class="main" aria-live="polite"></section></div>';
+    var side = $('.side', body), main = $('.main', body), current = 0;
+    var glyphs = { 'Appearance': '#0a84ff', 'Wallpaper': '#30b0ff', 'Desktop & Dock': '#1d1d1f', 'About': '#8e8e93' };
+    panes.forEach(function (p, i) {
+      var b = el('button', 'side-item', '<span class="sym" style="background:' + glyphs[p] + '"></span>' + p);
+      b.addEventListener('click', function () { show(i); });
+      side.appendChild(b);
+    });
+    function show(i) {
+      current = i;
+      $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(i === j)); });
+      main.innerHTML = '';
+      ({ 0: appearance, 1: wallpaper, 2: dock, 3: about })[i]();
+    }
+    function group(title, rows) { var g = el('div', 'set-group', title ? '<h4>' + title + '</h4>' : ''); rows.forEach(function (r) { g.appendChild(r); }); main.appendChild(g); }
+    function row(labelText, control) { var r = el('div', 'set-row', '<span>' + labelText + '</span>'); r.appendChild(control); return r; }
+    function appearance() {
+      main.appendChild(el('h2', 'h', 'Appearance'));
+      var modes = el('div', 'modes-pick');
+      [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].forEach(function (m) {
+        var b = el('button', 'mode-tile mode-' + m[0], '<span class="mode-preview"></span>' + m[1]);
+        b.setAttribute('aria-pressed', String(settings.theme === m[0]));
+        b.addEventListener('click', function () { setTheme(m[0]); });
+        modes.appendChild(b);
+      });
+      group('', [modes]);
+      var sw = el('div', 'swatches');
+      ACCENTS.forEach(function (a) {
+        var b = el('button', 'swatch'); b.style.background = a[0]; b.title = a[1]; b.setAttribute('aria-label', a[1] + ' accent');
+        b.setAttribute('aria-pressed', String(settings.accent === a[0]));
+        b.addEventListener('click', function () { setAccent(a[0]); });
+        sw.appendChild(b);
+      });
+      var fs = el('button', 'btn', document.fullscreenElement ? 'Exit full screen' : 'Enter full screen');
+      fs.addEventListener('click', toggleFullscreen);
+      group('', [row('Accent colour', sw), row('Full screen', fs)]);
+    }
+    function wallpaper() {
+      main.appendChild(el('h2', 'h', 'Wallpaper'));
+      var grid = el('div', 'wall-grid');
+      WALLS.forEach(function (w) {
+        var b = el('button', 'wall-pick', '<span class="wall-thumb" data-w="' + w[0] + '"></span>' + w[1]);
+        b.setAttribute('aria-pressed', String(settings.wall === w[0]));
+        b.addEventListener('click', function () { setWall(w[0]); });
+        grid.appendChild(b);
+      });
+      group('', [grid]);
+    }
+    function dock() {
+      main.appendChild(el('h2', 'h', 'Desktop & Dock'));
+      var size = el('input'); size.type = 'range'; size.min = 40; size.max = 72; size.value = settings.dockSize; size.setAttribute('aria-label', 'Dock size');
+      size.addEventListener('input', function () { setDock(+size.value); });
+      var mag = el('input'); mag.type = 'checkbox'; mag.className = 'switch'; mag.checked = settings.magnify; mag.setAttribute('aria-label', 'Magnification');
+      mag.addEventListener('change', function () { setDock(null, mag.checked); });
+      group('Dock', [row('Size', size), row('Magnification', mag)]);
+    }
+    function about() {
+      main.appendChild(el('div', 'about-os',
+        '<span class="avatar">SP</span><h2>Sainjal OS</h2><p class="meta">Version 5.0 · built by hand, no framework</p>' +
+        '<dl><dt>Engineer</dt><dd>' + DATA.name + ' · ' + DATA.role + '</dd><dt>Processor</dt><dd>One brain, 50% math · 50% english</dd>' +
+        '<dt>Memory</dt><dd>8+ years of enterprise backend</dd><dt>Startup disk</dt><dd>Google Cloud</dd><dt>Location</dt><dd>' + DATA.location + '</dd></dl>'));
+      var reset = el('button', 'btn', 'Reset settings'); reset.addEventListener('click', resetSettings);
+      var restartBtn = el('button', 'btn', 'Restart…'); restartBtn.addEventListener('click', restart);
+      var r = el('div', 'row'); r.appendChild(reset); r.appendChild(restartBtn); main.appendChild(r);
+    }
+    show(0);
+    on('settings', function () { if (body.isConnected) show(current); });
+    document.addEventListener('fullscreenchange', function () { if (body.isConnected && current === 0) show(0); });
+    body.showPane = function (name) { var i = panes.indexOf(name); if (i >= 0) show(i); };
+  }
+
+  /* ================= Music: original lo-fi, synthesised live with Web Audio ================= */
+
+  var TRACKS = [
+    { name: 'Harbour Lights', mood: 'Late-night lo-fi', bpm: 76, root: 57, prog: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]], color: ['#ff6f91', '#7c3aed'] },
+    { name: 'Night Shift at the Terminal', mood: 'Focus beats', bpm: 84, root: 55, prog: [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]], color: ['#38bdf8', '#1e3a8a'] },
+    { name: 'Container Drift', mood: 'Slow and warm', bpm: 68, root: 53, prog: [[0, 4, 7, 9], [-3, 0, 4, 7], [5, 9, 12, 14], [7, 11, 14, 16]], color: ['#fbbf24', '#b45309'] }
+  ];
+  var music = { ctx: null, master: null, analyser: null, playing: false, track: 0, step: 0, next: 0, timer: null, startedAt: 0, volume: 0.6, noise: null };
+
+  function midi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function ensureAudio() {
+    if (music.ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('Music', 'This browser can’t play generated audio.', 'music'); return false; }
+    music.ctx = new AC();
+    music.master = music.ctx.createGain(); music.master.gain.value = music.volume;
+    music.analyser = music.ctx.createAnalyser(); music.analyser.fftSize = 64;
+    music.master.connect(music.analyser); music.analyser.connect(music.ctx.destination);
+    var len = music.ctx.sampleRate, buf = music.ctx.createBuffer(1, len, len), data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    music.noise = buf;
+    return true;
+  }
+  function voice(type, freq, t, dur, gain, filterFreq) {
+    var c = music.ctx, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = filterFreq || 1400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.08, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(music.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function hit(kind, t) {
+    var c = music.ctx;
+    if (kind === 'kick') {
+      var o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+      g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g); g.connect(music.master); o.start(t); o.stop(t + 0.32); return;
+    }
+    var n = c.createBufferSource(), f = c.createBiquadFilter(), ng = c.createGain();
+    n.buffer = music.noise; f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7500 : 1800;
+    var len = kind === 'hat' ? 0.04 : 0.16, vol = kind === 'hat' ? 0.08 : 0.22;
+    ng.gain.setValueAtTime(vol, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    n.connect(f); f.connect(ng); ng.connect(music.master); n.start(t, Math.random() * 0.5); n.stop(t + len + 0.02);
+  }
+  function scheduleStep(step, t) {
+    var tr = TRACKS[music.track], sixteenth = 60 / tr.bpm / 4, bar = Math.floor(step / 16) % tr.prog.length, s = step % 16;
+    var chord = tr.prog[bar].map(function (n) { return tr.root + n; });
+    if (s === 0) chord.forEach(function (m) { voice('triangle', midi(m), t, sixteenth * 16, 0.05, 900); });
+    if (s === 0 || s === 7 || s === 10) voice('sine', midi(chord[0] - 12), t, sixteenth * 3, 0.22, 400);
+    var arp = [0, 3, 6, 8, 11, 14], pick = (step * 7 + music.track * 3) % 4;
+    if (arp.indexOf(s) !== -1) voice('square', midi(chord[pick] + 12), t, sixteenth * 1.6, 0.035, 1800);
+    if (s === 0 || s === 8 || (s === 10 && bar % 2)) hit('kick', t);
+    if (s === 4 || s === 12) hit('snare', t);
+    if (s % 2 === 0) hit('hat', t + (s % 4 === 2 ? sixteenth * 0.12 : 0));
+  }
+  function tickMusic() {
+    var sixteenth = 60 / TRACKS[music.track].bpm / 4;
+    while (music.next < music.ctx.currentTime + 0.12) { scheduleStep(music.step, music.next); music.next += sixteenth; music.step++; }
+  }
+  function playMusic() {
+    if (!ensureAudio()) return;
+    music.ctx.resume();
+    if (!music.timer) { music.next = music.ctx.currentTime + 0.05; music.timer = setInterval(tickMusic, 25); }
+    if (!music.playing) music.startedAt = Date.now() - (music.elapsed || 0);
+    music.playing = true; emit('music');
+  }
+  function pauseMusic() {
+    if (!music.ctx) return;
+    clearInterval(music.timer); music.timer = null;
+    music.elapsed = Date.now() - music.startedAt;
+    music.ctx.suspend(); music.playing = false; emit('music');
+  }
+  function toggleMusic() { music.playing ? pauseMusic() : playMusic(); }
+  function changeTrack(delta) {
+    music.track = (music.track + delta + TRACKS.length) % TRACKS.length;
+    music.step = 0; music.elapsed = 0; music.startedAt = Date.now();
+    if (music.ctx) music.next = music.ctx.currentTime + 0.05;
+    if (!music.playing) playMusic(); else emit('music');
+  }
+  function setVolume(v) { music.volume = v; if (music.master) music.master.gain.value = v; }
+  function levels(n) {
+    var out = [];
+    if (!music.analyser || !music.playing) { for (var i = 0; i < n; i++) out.push(0.08); return out; }
+    var data = new Uint8Array(music.analyser.frequencyBinCount); music.analyser.getByteFrequencyData(data);
+    for (var j = 0; j < n; j++) out.push(Math.max(0.08, data[Math.floor(j * data.length / n)] / 255));
+    return out;
+  }
+
+  function renderMusic(body) {
+    body.innerHTML = '<div class="music"><div class="music-now"><div class="cover" aria-hidden="true"><canvas width="220" height="220"></canvas></div>' +
+      '<div class="music-info"><p class="eyebrow">Now playing · generated live</p><h2 class="h track-name"></h2><p class="meta track-mood"></p>' +
+      '<div class="transport"><button class="tbtn" data-m="prev" aria-label="Previous track">⏮</button><button class="tbtn big" data-m="play" aria-label="Play">▶</button><button class="tbtn" data-m="next" aria-label="Next track">⏭</button></div>' +
+      '<label class="vol">Volume <input type="range" min="0" max="1" step="0.05" aria-label="Volume"></label><p class="meta elapsed"></p></div></div>' +
+      '<ol class="tracklist"></ol><p class="music-note">Original tracks, synthesised in your browser with the Web Audio API — no recordings, nothing downloaded.</p></div>';
+    var list = $('.tracklist', body), canvas = $('canvas', body), ctx2d = canvas.getContext('2d'), vol = $('.vol input', body);
+    vol.value = music.volume;
+    vol.addEventListener('input', function () { setVolume(+vol.value); });
+    TRACKS.forEach(function (t, i) {
+      var li = el('li'), b = el('button', '', '<b></b><span>' + t.mood + ' · ' + t.bpm + ' bpm</span>');
+      b.firstChild.textContent = t.name;
+      b.addEventListener('click', function () { changeTrack(i - music.track); });
+      li.appendChild(b); list.appendChild(li);
+    });
+    $$('[data-m]', body).forEach(function (b) {
+      b.addEventListener('click', function () { ({ prev: function () { changeTrack(-1); }, next: function () { changeTrack(1); }, play: toggleMusic })[b.dataset.m](); });
+    });
+    function refresh() {
+      var t = TRACKS[music.track];
+      $('.track-name', body).textContent = t.name; $('.track-mood', body).textContent = t.mood + ' · Sainjal OS Radio';
+      var play = $('[data-m="play"]', body); play.textContent = music.playing ? '⏸' : '▶'; play.setAttribute('aria-label', music.playing ? 'Pause' : 'Play');
+      $$('.tracklist button', body).forEach(function (b, i) { b.setAttribute('aria-current', String(i === music.track)); });
+    }
+    function draw() {
+      if (!body.isConnected) return;
+      var t = TRACKS[music.track], w = canvas.width, h = canvas.height, g = ctx2d.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, t.color[0]); g.addColorStop(1, t.color[1]);
+      ctx2d.fillStyle = g; ctx2d.fillRect(0, 0, w, h);
+      var lv = levels(16), bw = w / 16;
+      ctx2d.fillStyle = 'rgba(255,255,255,.85)';
+      lv.forEach(function (v, i) { var bh = v * h * 0.55; ctx2d.fillRect(i * bw + 3, h - bh - 18, bw - 6, bh); });
+      ctx2d.font = '700 15px ' + FONT; ctx2d.fillText('SAINJAL OS RADIO', 16, 30);
+      var secs = Math.floor(((music.playing ? Date.now() - music.startedAt : music.elapsed) || 0) / 1000);
+      $('.elapsed', body).textContent = Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) + ' · loops forever';
+      requestAnimationFrame(draw);
+    }
+    refresh(); draw();
+    on('music', function () { if (body.isConnected) refresh(); });
   }
 
   /* ================= Terminal ================= */
@@ -316,8 +627,10 @@
     var out = $('.term-out', body), input = $('#term-in', body), history = [], hi = 0;
 
     function line(text, cls) { var d = el('div', cls); d.textContent = text; out.appendChild(d); return d; }
-    function link(label, href) { var d = el('div'); var a = el('a'); a.textContent = label; a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } d.appendChild(a); out.appendChild(d); }
+    function link(text, href) { var d = el('div'); var a = el('a'); a.textContent = text; a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } d.appendChild(a); out.appendChild(d); }
     function lines(arr, cls) { arr.forEach(function (t) { line(t, cls); }); }
+    function pad(s, n) { while (s.length < n) s += ' '; return s; }
+    function slug(s) { return s.toLowerCase().replace(/[’']/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
     var FILES = { 'about.txt': 'about', 'experience.log': 'experience', 'projects/': 'projects', 'skills.yml': 'skills', 'contact.vcf': 'contact', 'resume.pdf': 'resume' };
     var CMDS = {
@@ -331,6 +644,8 @@
           '  contact         ways to reach me',
           '  resume          open the résumé',
           '  open <app>      open an app (' + Object.keys(APPS).join(', ') + ')',
+          '  play, pause     Sainjal OS Radio',
+          '  sai <question>  ask the assistant',
           '  neofetch        system info, the fun way',
           '  ls, cat <file>  look around',
           '  theme [light|dark], date, echo, history, clear, exit']);
@@ -346,9 +661,9 @@
       skills: function () {
         line('skills/');
         DATA.skills.forEach(function (s, i) {
-          var last = i === DATA.skills.length - 1, flat = [];
+          var flat = [];
           s.groups.forEach(function (g) { flat = flat.concat(g[1]); });
-          line((last ? '└── ' : '├── ') + slug(s.name) + '/  ' + flat.slice(0, 6).join(', ') + (flat.length > 6 ? ', …' : ''));
+          line((i === DATA.skills.length - 1 ? '└── ' : '├── ') + slug(s.name) + '/  ' + flat.slice(0, 6).join(', ') + (flat.length > 6 ? ', …' : ''));
         });
       },
       contact: function () { link('✉  ' + DATA.email, 'mailto:' + DATA.email); link('in ' + DATA.linkedin.replace('https://www.', ''), DATA.linkedin); link('gh ' + DATA.github.replace('https://', ''), DATA.github); },
@@ -358,6 +673,9 @@
         if (APPS[id]) { openApp(id); line('Opening ' + APPS[id].title + '…', 'ok'); }
         else line('open: no such app: ' + (id || '(none)') + '. Try: ' + Object.keys(APPS).join(', '), 'err');
       },
+      play: function () { playMusic(); line('♪ ' + TRACKS[music.track].name, 'ok'); },
+      pause: function () { pauseMusic(); line('Paused.', 'dim'); },
+      sai: function (args) { var a = answer(args.join(' ')); line('Sai: ' + a.text, 'hl'); if (a.act) a.act(); },
       ls: function () { line(Object.keys(FILES).join('    ')); },
       cat: function (args) {
         var f = args[0];
@@ -382,8 +700,6 @@
       },
       exit: function () { closeWin(win); }
     };
-    function pad(s, n) { while (s.length < n) s += ' '; return s; }
-    function slug(s) { return s.toLowerCase().replace(/[’']/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
     function run(raw) {
       var cmd = raw.trim();
@@ -415,6 +731,90 @@
     win.onFocus = function () { if (!isMobile()) input.focus(); };
   }
 
+  /* ================= Sai: a Siri-style assistant that knows this portfolio ================= */
+
+  var allSkills = [];
+  DATA.skills.forEach(function (s) { s.groups.forEach(function (g) { g[1].forEach(function (k) { allSkills.push([k, s.name]); }); }); });
+  var APP_WORDS = { about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
+
+  function answer(raw) {
+    var q = (raw || '').toLowerCase().replace(/[?!.]/g, ' ').trim();
+    var cur = DATA.voyage[DATA.voyage.length - 1];
+    var m = q.match(/\b(open|launch|show|start)\s+(?:the\s+|my\s+)?(\w+)/);
+    if (m && APP_WORDS[m[2]]) return { text: 'Opening ' + APPS[APP_WORDS[m[2]]].title + '.', act: function () { openApp(APP_WORDS[m[2]]); } };
+    if (!q) return { text: 'Ask me anything about Sainjal — experience, projects, skills, or how to get in touch.' };
+    if (/\b(hi|hello|hey|namaste|good (morning|evening|afternoon))\b/.test(q)) return { text: 'Hi! I’m Sai, the assistant built into Sainjal OS. Ask me about Sainjal’s experience, projects or skills — or say “play some music”.' };
+    if (/your name|who are you|what are you/.test(q)) return { text: 'I’m Sai — a small assistant that lives in this portfolio. I answer from what’s on these pages, and I can open apps, play music or switch to dark mode.' };
+    if (/dark mode|night mode/.test(q)) return { text: 'Dark mode on.', act: function () { setTheme('dark'); } };
+    if (/light mode/.test(q)) return { text: 'Light mode on.', act: function () { setTheme('light'); } };
+    if (/wallpaper|background/.test(q)) return { text: 'New wallpaper.', act: function () { setWall(); } };
+    if (/full ?screen/.test(q)) return { text: 'Toggling full screen.', act: toggleFullscreen };
+    if (/\b(pause|stop)\b/.test(q)) return { text: 'Paused.', act: pauseMusic };
+    if (/\bnext\b/.test(q) && /song|track|music/.test(q)) return { text: 'Skipping ahead.', act: function () { changeTrack(1); } };
+    if (/\b(play|music|song|lo-?fi)\b/.test(q)) return { text: 'Playing ' + TRACKS[music.track].name + ' on Sainjal OS Radio.', act: function () { playMusic(); openApp('music'); } };
+    if (/resume|cv\b|curriculum/.test(q)) return { text: 'Here’s Sainjal’s one-page résumé.', act: function () { openApp('resume'); } };
+    if (/contact|email|reach|hire|get in touch|mail/.test(q)) return { text: 'The best way is email: ' + DATA.email + '. I’ve opened a new message for you.', act: function () { openApp('mail'); } };
+    if (/omega/.test(q)) return { text: 'OMEGA is the cloud-native logistics and TMS platform Sainjal is architecting on Google Cloud: microservices, Pub/Sub with a transactional outbox, Elasticsearch read models and a runtime RBAC engine.', act: function () { openApp('projects', { project: 'omega' }); } };
+    if (/nils|newport/.test(q)) return { text: 'NILS is the integrated transport management system Sainjal led end to end as technical lead — five business domains, 5+ partner integrations and a sharded Solr search.', act: function () { openApp('projects', { project: 'nils' }); } };
+    if (/project|built|work on|portfolio|platform/.test(q)) return { text: 'Two platforms: OMEGA, an ongoing cloud-native logistics platform, and NILS, a delivered end-to-end TMS. Want the details?', act: function () { openApp('projects'); } };
+    if (/educat|degree|college|universit|study|studied|b\.?\s?tech/.test(q)) return { text: DATA.voyage[0].text + ' (' + DATA.voyage[0].place + ', 2014–2018).' };
+    if (/where|location|live|based|kerala|india|from/.test(q)) return { text: 'Sainjal is based in ' + DATA.location + ' and works remotely. It’s ' + timeStr(new Date(), 'Asia/Kolkata') + ' there right now.' };
+    if (/\btime\b/.test(q)) return { text: 'It’s ' + timeStr(new Date()) + ' for you, and ' + timeStr(new Date(), 'Asia/Kolkata') + ' in Kerala.' };
+    if (/\b(date|today|day)\b/.test(q)) return { text: 'Today is ' + new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.' };
+    if (/experience|career|years|job|role|position|current|company|rappit|work/.test(q)) return { text: 'Sainjal has 8+ years at Rappit, from Associate Software Engineer in 2018 to ' + cur.title + ' today, building enterprise logistics platforms for clients in Germany and the Netherlands.', act: function () { openApp('experience'); } };
+    var hitSkill = allSkills.filter(function (s) { var k = s[0].toLowerCase(); return k.length > 2 && q.indexOf(k) !== -1; })[0];
+    if (hitSkill) return { text: 'Yes — ' + hitSkill[0] + ' is in Sainjal’s toolbox, under ' + hitSkill[1] + '.' };
+    if (/skill|stack|tech|language|tools|cloud|good at|know/.test(q)) return { text: 'Java and Spring Boot on Google Cloud, event-driven microservices with Pub/Sub and the outbox pattern, PostgreSQL and Elasticsearch, plus system design and leadership.', act: function () { openApp('skills'); } };
+    if (/who|about|tell me|summary|introduce|sainjal/.test(q)) return { text: 'Sainjal Poly is a Solution Architect with 8+ years building distributed, event-driven systems for global logistics — hands-on in Java and Spring Boot on GCP while leading the team.' };
+    if (/joke|funny|laugh/.test(q)) return { text: 'Why did the container refuse to leave the port? It had too many attachments.' };
+    if (/thank/.test(q)) return { text: 'You’re welcome! Anything else?' };
+    return { text: 'I’m not sure about that one. Try asking about experience, projects, skills, or how to get in touch.' };
+  }
+
+  var sai = { el: null, log: null, input: null, rec: null, listening: false };
+  function toggleSai(open) {
+    open = open == null ? sai.el.hidden : open;
+    sai.el.hidden = !open;
+    if (open) { closeOverlays('sai'); setTimeout(function () { sai.input.focus(); }, 30); }
+    else stopListening();
+  }
+  function saiSay(text, who) {
+    var b = el('div', 'bubble ' + who); b.textContent = text; sai.log.appendChild(b);
+    sai.log.scrollTop = sai.log.scrollHeight;
+  }
+  function saiAsk(text, spoken) {
+    text = text.trim(); if (!text) return;
+    saiSay(text, 'me');
+    sai.el.classList.add('thinking');
+    setTimeout(function () {
+      sai.el.classList.remove('thinking');
+      var a = answer(text);
+      saiSay(a.text, 'sai');
+      if (spoken && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(a.text); u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+      if (a.act) setTimeout(a.act, 350);
+    }, reduceMotion.matches ? 0 : 420);
+  }
+  function stopListening() { if (sai.rec && sai.listening) sai.rec.stop(); }
+  function buildSai() {
+    sai.el = $('#sai'); sai.log = $('#sai-log'); sai.input = $('#sai-in');
+    var suggestions = ['Who is Sainjal?', 'What’s the tech stack?', 'Tell me about OMEGA', 'Play some music', 'How do I get in touch?', 'Dark mode'];
+    suggestions.forEach(function (s) {
+      var b = el('button', 'sai-chip'); b.textContent = s;
+      b.addEventListener('click', function () { saiAsk(s, false); });
+      $('#sai-chips').appendChild(b);
+    });
+    $('#sai-form').addEventListener('submit', function (e) { e.preventDefault(); saiAsk(sai.input.value, false); sai.input.value = ''; });
+    $('#sai-close').addEventListener('click', function () { toggleSai(false); });
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#sai-mic');
+    if (!SR) { mic.hidden = true; return; }
+    sai.rec = new SR(); sai.rec.lang = navigator.language || 'en-US'; sai.rec.interimResults = false;
+    sai.rec.onstart = function () { sai.listening = true; sai.el.classList.add('listening'); };
+    sai.rec.onend = function () { sai.listening = false; sai.el.classList.remove('listening'); };
+    sai.rec.onerror = function () { saiSay('I couldn’t hear that — check the microphone permission, or just type.', 'sai'); };
+    sai.rec.onresult = function (e) { saiAsk(e.results[0][0].transcript, true); };
+    mic.addEventListener('click', function () { if (sai.listening) sai.rec.stop(); else { try { sai.rec.start(); } catch (err) { /* already started */ } } });
+  }
+
   /* ================= Window manager ================= */
 
   var wins = {}, z = 10, cascade = 0;
@@ -423,16 +823,17 @@
   function openApp(id, opts) {
     var app = APPS[id];
     if (!app) return null;
+    closeOverlays();
     var w = wins[id];
-    if (w) { w.classList.remove('minimized'); focusWin(w); return w; }
+    if (w) { w.classList.remove('minimized'); focusWin(w); applyOpts(w, opts); return w; }
     w = el('section', 'win');
     w.dataset.app = id;
     w.setAttribute('role', 'dialog');
     w.setAttribute('aria-label', app.title);
     w.innerHTML = '<header class="win-bar"><div class="lights">' +
-      '<button class="light close" aria-label="Close ' + app.title + '">×</button>' +
-      '<button class="light min" aria-label="Minimise ' + app.title + '">−</button>' +
-      '<button class="light max" aria-label="Zoom ' + app.title + '">+</button></div>' +
+      '<button class="light close" aria-label="Close ' + app.title + '"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>' +
+      '<button class="light min" aria-label="Minimise ' + app.title + '"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button>' +
+      '<button class="light max" aria-label="Zoom ' + app.title + '"><svg viewBox="0 0 10 10"><path d="M2.5 6.5v-4h4M7.5 3.5v4h-4"/></svg></button></div>' +
       '<h2 class="win-title">' + app.title + '</h2><span></span></header><div class="win-body"></div>';
     place(w, app);
     windowsEl.appendChild(w);
@@ -442,12 +843,18 @@
     focusWin(w);
     bounce(id);
     updateDock();
-    if (opts && opts.project) $('.win-body', w).openProject(opts.project);
+    applyOpts(w, opts);
     return w;
+  }
+  function applyOpts(w, opts) {
+    if (!opts) return;
+    var body = $('.win-body', w);
+    if (opts.project && body.openProject) body.openProject(opts.project);
+    if (opts.pane && body.showPane) body.showPane(opts.pane);
   }
 
   function place(w, app) {
-    var top = 30, bottom = 96, vw = window.innerWidth, vh = window.innerHeight;
+    var top = 34, bottom = settings.dockSize + 40, vw = window.innerWidth, vh = window.innerHeight;
     var width = Math.min(app.w, vw - 40), height = Math.min(app.h, vh - top - bottom - 16);
     var left = (vw - width) / 2 + (cascade - 2) * 28;
     var y = top + Math.max(12, (vh - top - bottom - height) / 2) + (cascade - 2) * 24;
@@ -466,7 +873,6 @@
     bar.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) w.classList.toggle('maxed'); });
     w.addEventListener('pointerdown', function () { focusWin(w); }, true);
     w.addEventListener('focusin', function () { if (!w.classList.contains('active')) focusWin(w); });
-
     bar.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || e.target.closest('button') || w.classList.contains('maxed') || isMobile()) return;
       var dx = e.clientX - w.offsetLeft, dy = e.clientY - w.offsetTop;
@@ -483,56 +889,53 @@
 
   function focusWin(w) {
     if (!w) { $('#mb-app').textContent = 'Desktop'; return; }
-    if (!w.classList.contains('active') || w.style.zIndex < z) w.style.zIndex = ++z;
+    if (!w.classList.contains('active') || +w.style.zIndex < z) w.style.zIndex = ++z;
     $$('.win.active').forEach(function (o) { if (o !== w) o.classList.remove('active'); });
     w.classList.add('active');
-    $('#mb-app').textContent = APPS[w.dataset.app].title;
+    $('#mb-app').textContent = APPS[w.dataset.app].label || APPS[w.dataset.app].title;
     if (w.onFocus) w.onFocus();
   }
-
   function topWindow() {
     var best = null;
     $$('.win:not(.minimized):not(.closing)').forEach(function (w) { if (!best || +w.style.zIndex > +best.style.zIndex) best = w; });
     return best;
   }
-
   function closeWin(w) {
     if (!w || w.classList.contains('closing')) return;
     delete wins[w.dataset.app];
     w.classList.add('closing');
     setTimeout(function () { w.remove(); }, reduceMotion.matches ? 0 : 140);
     updateDock();
-    var next = topWindow(); next === w ? focusWin(null) : focusWin(next);
-  }
-
-  function minimizeWin(w) {
-    w.classList.add('minimized'); w.classList.remove('active');
     focusWin(topWindow());
   }
+  function minimizeWin(w) { if (!w) return; w.classList.add('minimized'); w.classList.remove('active'); focusWin(topWindow()); }
 
-  /* ================= Dock & desktop icons ================= */
+  /* ================= Dock, desktop icons, Launchpad ================= */
 
   function buildDock() {
     DOCK.forEach(function (id) {
       if (id === '|') { dockEl.appendChild(el('span', 'dock-sep')); return; }
-      var label = APPS[id].label || APPS[id].title;
-      var b = el('button', 'dock-item', icon(id) + '<span class="dock-tip">' + label + '</span>');
+      var b = el('button', 'dock-item', icon(id) + '<span class="dock-tip">' + label(id) + '</span>');
       b.dataset.app = id;
-      b.setAttribute('aria-label', label);
-      b.addEventListener('click', function () { openApp(id); });
+      b.setAttribute('aria-label', label(id));
+      b.addEventListener('click', function () { launch(id); });
       dockEl.appendChild(b);
     });
     var items = $$('.dock-item', dockEl);
     dockEl.addEventListener('mousemove', function (e) {
-      if (reduceMotion.matches) return;
+      if (reduceMotion.matches || !settings.magnify) return;
       items.forEach(function (it) {
         var r = it.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
-        it.style.setProperty('--s', (1 + 0.45 * Math.max(0, 1 - d / 130)).toFixed(3));
+        it.style.setProperty('--s', (1 + 0.5 * Math.max(0, 1 - d / 140)).toFixed(3));
       });
     });
     dockEl.addEventListener('mouseleave', function () { items.forEach(function (it) { it.style.setProperty('--s', 1); }); });
   }
-
+  function fitDock() {
+    var n = $$('.dock-item', dockEl).length || 1;
+    var fit = Math.floor((window.innerWidth - 60 - 24) / n) - 6;
+    root.style.setProperty('--dock-icon', Math.max(30, Math.min(settings.dockSize, fit)) + 'px');
+  }
   function updateDock() { $$('.dock-item', dockEl).forEach(function (b) { b.classList.toggle('open', !!wins[b.dataset.app]); }); }
   function bounce(id) {
     var b = $('.dock-item[data-app="' + id + '"]', dockEl);
@@ -543,39 +946,188 @@
   function buildIcons() {
     var box = $('#icons'), shown = {};
     DESKTOP_ICONS.forEach(function (d) { shown[d[0]] = true; addIcon(d[0], d[1], ''); });
-    Object.keys(APPS).forEach(function (id) { if (!shown[id]) addIcon(id, APPS[id].label || APPS[id].title, 'mobile-only'); });
-    function addIcon(id, label, cls) {
-      var b = el('button', 'dicon ' + cls, icon(id) + '<span>' + label + '</span>');
-      b.addEventListener('click', function () { openApp(id); });
+    Object.keys(APPS).concat(['assistant']).forEach(function (id) { if (!shown[id]) addIcon(id, label(id), 'mobile-only'); });
+    function addIcon(id, text, cls) {
+      var b = el('button', 'dicon ' + cls, icon(id) + '<span>' + text + '</span>');
+      b.addEventListener('click', function () { launch(id); });
       box.appendChild(b);
     }
+  }
+
+  function buildLaunchpad() {
+    var grid = $('#lp-grid'), lp = $('#launchpad'), search = $('#lp-search');
+    Object.keys(APPS).concat(['assistant']).forEach(function (id) {
+      var b = el('button', 'lp-app', icon(id) + '<span>' + label(id) + '</span>');
+      b.dataset.name = label(id).toLowerCase();
+      b.addEventListener('click', function () { toggleLaunchpad(false); launch(id); });
+      grid.appendChild(b);
+    });
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      $$('.lp-app', grid).forEach(function (b) { b.hidden = q && b.dataset.name.indexOf(q) === -1; });
+    });
+    search.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var first = $('.lp-app:not([hidden])', grid); if (first) first.click(); } });
+    lp.addEventListener('click', function (e) { if (e.target === lp || e.target === grid) toggleLaunchpad(false); });
+  }
+  function toggleLaunchpad(open) {
+    var lp = $('#launchpad');
+    open = open == null ? lp.hidden : open;
+    if (open) closeOverlays('launchpad');
+    lp.hidden = !open;
+    if (open) { var s = $('#lp-search'); s.value = ''; s.dispatchEvent(new Event('input')); s.focus(); }
+  }
+
+  /* ================= Menu bar menus, right-click menu, Control Centre ================= */
+
+  var MENUS = {
+    system: function () { return [['About Sainjal OS', 'pane:About'], ['System Settings…', 'open:settings'], '-', ['Launchpad', 'act:launchpad'], ['Ask Sai', 'act:sai'], '-', ['Restart…', 'act:restart']]; },
+    File: function () { return [['New Message', 'open:mail'], ['Open Résumé', 'open:resume'], ['Download Résumé', 'act:download'], '-', ['Close Window', 'act:close']]; },
+    View: function () {
+      return [[root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], ['Next Wallpaper', 'act:wall'], '-',
+        [document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen', 'act:fullscreen']];
+    },
+    Go: function () { return ['about', 'experience', 'projects', 'skills', 'notes', 'music'].map(function (id) { return [APPS[id].title, 'open:' + id]; }).concat(['-', ['Portfolio Versions', 'open:browser'], ['Terminal', 'open:terminal']]); },
+    Window: function () {
+      var list = [['Minimise', 'act:min'], ['Zoom', 'act:zoom'], ['Close', 'act:close']];
+      var open = Object.keys(wins);
+      if (open.length) list.push('-');
+      var top = topWindow();
+      open.forEach(function (id) { list.push([(top && top.dataset.app === id ? '✓ ' : '   ') + APPS[id].title, 'open:' + id]); });
+      return list;
+    },
+    Help: function () { return [['Search…', 'act:spotlight'], ['Ask Sai…', 'act:sai'], ['Terminal Commands', 'open:terminal'], '-', ['Contact Sainjal', 'open:mail']]; }
+  };
+  var ACTIONS = {
+    theme: function () { setTheme(); }, wall: function () { setWall(); }, fullscreen: toggleFullscreen,
+    spotlight: function () { openSpotlight(); }, launchpad: function () { toggleLaunchpad(true); }, sai: function () { toggleSai(true); },
+    restart: function () { restart(); }, close: function () { closeWin(topWindow()); }, min: function () { minimizeWin(topWindow()); },
+    zoom: function () { var w = topWindow(); if (w) w.classList.toggle('maxed'); },
+    download: function () { var a = el('a'); a.href = DATA.resume; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+  };
+  function runCommand(cmd) {
+    var i = cmd.indexOf(':'), kind = cmd.slice(0, i), arg = cmd.slice(i + 1);
+    if (kind === 'open') openApp(arg);
+    else if (kind === 'pane') openApp('settings', { pane: arg });
+    else if (kind === 'act') ACTIONS[arg]();
+  }
+
+  var menuState = { open: null };
+  function showMenu(items, x, y, owner) {
+    var menu = $('#menu');
+    menu.innerHTML = '';
+    items.forEach(function (it) {
+      if (it === '-') { menu.appendChild(el('hr')); return; }
+      var b = el('button'); b.setAttribute('role', 'menuitem'); b.textContent = it[0];
+      b.addEventListener('click', function () { hideMenu(); runCommand(it[1]); });
+      menu.appendChild(b);
+    });
+    menu.hidden = false;
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(6, Math.min(x, window.innerWidth - w - 6)) + 'px';
+    menu.style.top = Math.max(32, Math.min(y, window.innerHeight - h - 6)) + 'px';
+    menuState.open = owner;
+    $$('.mb-title').forEach(function (t) { t.setAttribute('aria-expanded', String(t === owner)); });
+  }
+  function hideMenu() {
+    $('#menu').hidden = true; menuState.open = null;
+    $$('.mb-title').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+  }
+  function openMenuFor(btn) {
+    var r = btn.getBoundingClientRect();
+    showMenu(MENUS[btn.dataset.menu](), r.left, r.bottom + 4, btn);
+  }
+  function buildMenus() {
+    var nav = $('#mb-menus');
+    ['File', 'View', 'Go', 'Window', 'Help'].forEach(function (name) {
+      var b = el('button', 'mb-title'); b.textContent = name; b.dataset.menu = name;
+      b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+      nav.appendChild(b);
+    });
+    $$('.mb-title').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); menuState.open === b ? hideMenu() : (closeOverlays('menu'), openMenuFor(b)); });
+      b.addEventListener('mouseenter', function () { if (menuState.open && menuState.open !== b && menuState.open.classList) openMenuFor(b); });
+    });
+    $('#menu').addEventListener('keydown', function (e) {
+      var items = $$('button', $('#menu')), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    $('#desktop').addEventListener('contextmenu', function (e) {
+      if (e.target.closest('.win, .dock, .menubar, input, textarea')) return;
+      e.preventDefault(); closeOverlays('menu');
+      showMenu([['New Message', 'open:mail'], ['Open Terminal', 'open:terminal'], '-', ['Change Wallpaper…', 'pane:Wallpaper'], [root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], '-', ['Get Info', 'open:about']], e.clientX, e.clientY, 'context');
+    });
+  }
+
+  function buildControlCentre() {
+    var cc = $('#cc');
+    function render() {
+      var dark = root.getAttribute('data-theme') === 'dark', t = TRACKS[music.track];
+      cc.innerHTML =
+        '<div class="cc-grid">' +
+        '<button class="cc-tile cc-toggle" data-cc="theme" aria-pressed="' + dark + '"><span class="cc-dot">◐</span><b>Dark Mode</b><small>' + (dark ? 'On' : 'Off') + '</small></button>' +
+        '<button class="cc-tile cc-toggle" data-cc="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"><span class="cc-dot">⤢</span><b>Full Screen</b><small>' + (document.fullscreenElement ? 'On' : 'Off') + '</small></button>' +
+        '<div class="cc-tile cc-wide cc-music"><span class="cc-cover" style="background:linear-gradient(135deg,' + t.color[0] + ',' + t.color[1] + ')"></span><div><b></b><small>Sainjal OS Radio</small></div>' +
+        '<button class="cc-play" data-cc="play" aria-label="' + (music.playing ? 'Pause' : 'Play') + '">' + (music.playing ? '⏸' : '▶') + '</button><button class="cc-play" data-cc="next" aria-label="Next track">⏭</button></div>' +
+        '<div class="cc-tile cc-wide"><b>Wallpaper</b><div class="cc-walls">' + WALLS.map(function (w) { return '<button class="wall-thumb" data-w="' + w[0] + '" data-cc="wall" aria-label="' + w[1] + ' wallpaper" aria-pressed="' + (settings.wall === w[0]) + '"></button>'; }).join('') + '</div></div>' +
+        '<button class="cc-tile cc-wide cc-link" data-cc="settings">System Settings…</button></div>';
+      $('.cc-music b', cc).textContent = t.name;
+    }
+    cc.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cc]'); if (!b) return;
+      ({ theme: function () { setTheme(); }, fullscreen: toggleFullscreen, play: toggleMusic, next: function () { changeTrack(1); },
+        wall: function () { setWall(b.dataset.w); }, settings: function () { toggleCC(false); openApp('settings'); } })[b.dataset.cc]();
+    });
+    on('settings', function () { if (!cc.hidden) render(); });
+    on('music', function () { if (!cc.hidden) render(); });
+    document.addEventListener('fullscreenchange', function () { if (!cc.hidden) render(); });
+    cc.render = render;
+  }
+  function toggleCC(open) {
+    var cc = $('#cc');
+    open = open == null ? cc.hidden : open;
+    if (open) { closeOverlays('cc'); cc.render(); }
+    cc.hidden = !open;
+    $('#mb-cc').setAttribute('aria-expanded', String(open));
+  }
+
+  /* Only one floating thing at a time: menus, Control Centre, Launchpad, Spotlight, Sai. */
+  function closeOverlays(except) {
+    if (except !== 'menu') hideMenu();
+    if (except !== 'cc' && !$('#cc').hidden) toggleCC(false);
+    if (except !== 'launchpad') $('#launchpad').hidden = true;
+    if (except !== 'spotlight') $('#spotlight').hidden = true;
+    if (except !== 'sai' && except !== undefined && sai.el && !sai.el.hidden) toggleSai(false);
   }
 
   /* ================= Spotlight ================= */
 
   var spot, spotIn, spotList, spotItems = [], spotSel = 0;
-
   function spotlightEntries() {
     var list = Object.keys(APPS).map(function (id) { return { label: APPS[id].title, hint: 'App', icon: id, run: function () { openApp(id); } }; });
+    list.push({ label: 'Ask Sai', hint: 'Assistant', icon: 'assistant', run: function () { toggleSai(true); } });
+    list.push({ label: 'Launchpad', hint: 'App', icon: 'launchpad', run: function () { toggleLaunchpad(true); } });
     DATA.projects.forEach(function (p) { list.push({ label: p.name + ' — ' + p.sub, hint: 'Project', icon: 'projects', run: function () { openApp('projects', { project: p.id }); } }); });
     list.push(
-      { label: 'Download résumé', hint: 'PDF', glyph: '⤓', run: function () { var a = el('a'); a.href = DATA.resume; a.download = ''; a.click(); } },
-      { label: 'Email ' + DATA.email, hint: 'Link', glyph: '✉', run: function () { location.href = 'mailto:' + DATA.email; } },
+      { label: 'Download résumé', hint: 'PDF', icon: 'resume', run: ACTIONS.download },
+      { label: 'Play music', hint: 'Music', icon: 'music', run: function () { playMusic(); openApp('music'); } },
+      { label: 'Email ' + DATA.email, hint: 'Link', icon: 'mail', run: function () { location.href = 'mailto:' + DATA.email; } },
       { label: 'LinkedIn', hint: 'Link', glyph: 'in', run: function () { window.open(DATA.linkedin, '_blank', 'noopener'); } },
       { label: 'GitHub', hint: 'Link', glyph: 'gh', run: function () { window.open(DATA.github, '_blank', 'noopener'); } },
       { label: 'Toggle dark mode', hint: 'Action', glyph: '◐', run: function () { setTheme(); } },
-      { label: 'Change wallpaper', hint: 'Action', glyph: '▧', run: nextWall },
+      { label: 'Toggle full screen', hint: 'Action', glyph: '⤢', run: toggleFullscreen },
+      { label: 'Change wallpaper', hint: 'Action', glyph: '▧', run: function () { setWall(); } },
       { label: 'Restart', hint: 'Action', glyph: '↻', run: restart }
     );
     versions().forEach(function (v) { list.push({ label: 'Portfolio ' + v + ' — ' + (DATA.versionLabels[v] || ''), hint: 'Version', glyph: v, run: function () { location.href = '/' + v + '/'; } }); });
     return list;
   }
-
-  function openSpotlight() { spot.hidden = false; spotIn.value = ''; filterSpot(); spotIn.focus(); }
+  function openSpotlight() { closeOverlays('spotlight'); spot.hidden = false; spotIn.value = ''; filterSpot(); spotIn.focus(); }
   function closeSpotlight() { spot.hidden = true; }
   function filterSpot() {
     var q = spotIn.value.trim().toLowerCase();
     spotItems = spotlightEntries().filter(function (e) { return !q || (e.label + ' ' + e.hint).toLowerCase().indexOf(q) !== -1; }).slice(0, 9);
+    if (q) spotItems.push({ label: 'Ask Sai: “' + spotIn.value.trim() + '”', hint: 'Assistant', icon: 'assistant', run: function () { toggleSai(true); saiAsk(q, false); } });
     spotSel = 0;
     spotList.innerHTML = '';
     spotItems.forEach(function (e, i) {
@@ -591,42 +1143,40 @@
   function selectSpot(i) { spotSel = i; $$('li', spotList).forEach(function (li, j) { li.setAttribute('aria-selected', String(i === j)); if (i === j) li.scrollIntoView({ block: 'nearest' }); }); }
   function runSpot(i) { var e = spotItems[i]; closeSpotlight(); if (e) e.run(); }
 
-  /* ================= System: theme, wallpaper, clock, menu, boot ================= */
+  /* ================= Notch: shows what's playing, Dynamic Island style ================= */
 
-  var WALLS = ['harbour', 'interchange', 'dusk'];
-  function setTheme(t) {
-    t = t || (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    root.setAttribute('data-theme', t); local.set('os-theme', t);
+  function buildNotch() {
+    var notch = $('#notch'), bars = $('.notch-bars', notch);
+    for (var i = 0; i < 5; i++) bars.appendChild(el('i'));
+    notch.addEventListener('click', function () { if (music.playing || music.ctx) openApp('music'); else toast('Sainjal OS', 'Psst — try the Music app, or ask Sai to “play some music”.', 'music'); });
+    function refresh() {
+      notch.classList.toggle('live', music.playing);
+      $('.notch-title', notch).textContent = music.playing ? TRACKS[music.track].name : '';
+      $('.notch-art', notch).style.background = 'linear-gradient(135deg,' + TRACKS[music.track].color[0] + ',' + TRACKS[music.track].color[1] + ')';
+      notch.setAttribute('aria-label', music.playing ? 'Now playing: ' + TRACKS[music.track].name : 'Notch');
+    }
+    function animate() {
+      if (music.playing) levels(5).forEach(function (v, j) { bars.children[j].style.transform = 'scaleY(' + v.toFixed(2) + ')'; });
+      requestAnimationFrame(animate);
+    }
+    on('music', refresh); refresh(); animate();
   }
-  function nextWall() {
-    var cur = WALLS.indexOf(root.getAttribute('data-wall')), next = WALLS[(cur + 1) % WALLS.length];
-    root.setAttribute('data-wall', next); local.set('os-wall', next);
-  }
+
+  /* ================= System: clock, toast, boot, lock ================= */
 
   function tickClock() {
     var now = new Date();
-    $('#mb-clock').textContent = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-    $('#lock-time').textContent = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    $('#mb-clock').textContent = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + timeStr(now);
+    $('#lock-time').textContent = timeStr(now);
     $('#lock-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     tickKeralaTime();
   }
-  function tickKeralaTime() {
-    var t;
-    try { t = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }); } catch (e) { t = ''; }
-    $$('[data-kerala-time]').forEach(function (n) { n.textContent = t; });
-  }
+  function tickKeralaTime() { var t = timeStr(new Date(), 'Asia/Kolkata'); $$('[data-kerala-time]').forEach(function (n) { n.textContent = t; }); }
 
-  function toggleMenu(open) {
-    var menu = $('#sys-menu'), btn = $('#mb-logo');
-    open = open == null ? menu.hidden : open;
-    menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
-    if (open) { var first = $('button', menu); if (first) first.focus(); }
-  }
-
-  function toast(title, text) {
+  function toast(title, text, iconId) {
     var t = $('#toast');
-    t.innerHTML = '<b></b><span></span>';
-    t.firstChild.textContent = title; t.lastChild.textContent = text;
+    t.innerHTML = icon(iconId || 'about') + '<div><b></b><span></span></div><small>now</small>';
+    $('b', t).textContent = title; $('span', t).textContent = text;
     t.hidden = false;
     clearTimeout(toast.timer);
     toast.timer = setTimeout(function () { t.hidden = true; }, 7000);
@@ -640,7 +1190,6 @@
     bootEl.hidden = false; bootEl.classList.remove('run'); void bootEl.offsetWidth; bootEl.classList.add('run');
     setTimeout(function () { bootEl.hidden = true; showLock(); }, ms + 150);
   }
-
   function showLock() {
     var lock = $('#lock');
     lock.hidden = false; lock.classList.remove('leaving');
@@ -654,13 +1203,13 @@
     }
     document.addEventListener('keydown', enter); lock.addEventListener('click', enter);
   }
-
   function welcome(first) {
     if (!isMobile() && !topWindow()) openApp('about');
-    if (first) toast('Welcome aboard 👋', isMobile() ? 'Tap an app to open it. Try the Terminal.' : 'Drag windows around, open apps from the dock, or press Ctrl K to search. Try the Terminal.');
+    if (first) toast('Welcome aboard 👋', isMobile() ? 'Tap an app to open it, or ask Sai anything.' : 'Open apps from the dock, press Ctrl K to search, or ask Sai anything.', 'assistant');
   }
-
   function restart() {
+    closeOverlays();
+    pauseMusic();
     Object.keys(wins).forEach(function (id) { wins[id].remove(); delete wins[id]; });
     updateDock(); focusWin(null);
     if (!$('#boot')) {
@@ -673,26 +1222,35 @@
   /* ================= Wiring ================= */
 
   function init() {
+    document.body.insertAdjacentHTML('afterbegin', DEFS);
     windowsEl = $('#windows'); dockEl = $('#dock');
     spot = $('#spotlight'); spotIn = $('#spot-in'); spotList = $('#spot-list');
-    buildDock(); buildIcons();
+    root.style.setProperty('--accent', settings.accent);
+    root.setAttribute('data-wall', settings.wall);
+    applyTheme();
+    lightQuery.addEventListener('change', function () { if (settings.theme === 'auto') applyTheme(); });
+
+    buildDock(); fitDock(); buildIcons(); buildLaunchpad(); buildMenus(); buildControlCentre(); buildSai(); buildNotch();
+    $('#mb-search-icon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+    $('#mb-sai').innerHTML = '<span class="mini-orb"></span>';
     tickClock(); setInterval(tickClock, 15000);
+    window.addEventListener('resize', fitDock);
 
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-open]');
-      if (opener) { toggleMenu(false); openApp(opener.dataset.open); return; }
-      var act = e.target.closest('[data-act]');
-      if (act) {
-        toggleMenu(false);
-        ({ wall: nextWall, theme: function () { setTheme(); }, spotlight: openSpotlight, restart: restart })[act.dataset.act]();
-        return;
-      }
-      if (!e.target.closest('#sys-menu, #mb-logo')) toggleMenu(false);
+      if (opener) { openApp(opener.dataset.open); return; }
+      if (!e.target.closest('#menu, .mb-title')) hideMenu();
+      if (!e.target.closest('#cc, #mb-cc') && !$('#cc').hidden) toggleCC(false);
     });
-    $('#mb-logo').addEventListener('click', function () { toggleMenu(); });
-    $('#mb-theme').addEventListener('click', function () { setTheme(); });
-    $('#mb-wall').addEventListener('click', nextWall);
+    $('#mb-logo').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menuState.open === e.currentTarget) return hideMenu();
+      closeOverlays('menu'); var r = e.currentTarget.getBoundingClientRect(); showMenu(MENUS.system(), r.left, r.bottom + 4, e.currentTarget);
+    });
+    $('#mb-logo').addEventListener('mouseenter', function (e) { if (menuState.open && menuState.open !== e.currentTarget && menuState.open.classList) { var r = e.currentTarget.getBoundingClientRect(); showMenu(MENUS.system(), r.left, r.bottom + 4, e.currentTarget); } });
+    $('#mb-cc').addEventListener('click', function () { toggleCC(); });
     $('#mb-search').addEventListener('click', openSpotlight);
+    $('#mb-sai').addEventListener('click', function () { toggleSai(); });
 
     spotIn.addEventListener('input', filterSpot);
     spotIn.addEventListener('keydown', function (e) {
@@ -707,9 +1265,13 @@
       var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); spot.hidden ? openSpotlight() : closeSpotlight(); }
       else if (e.key === '/' && !typing && spot.hidden) { e.preventDefault(); openSpotlight(); }
+      else if (e.key === 'F4') { e.preventDefault(); toggleLaunchpad(); }
       else if (e.key === 'Escape') {
         if (!spot.hidden) closeSpotlight();
-        else if (!$('#sys-menu').hidden) { toggleMenu(false); $('#mb-logo').focus(); }
+        else if (!$('#menu').hidden) hideMenu();
+        else if (!$('#cc').hidden) toggleCC(false);
+        else if (!$('#launchpad').hidden) toggleLaunchpad(false);
+        else if (!sai.el.hidden) toggleSai(false);
         else closeWin(topWindow());
       }
     });

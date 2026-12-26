@@ -55,18 +55,19 @@
         </button>
         <button class="mb-icon" id="mb-fs" aria-label="Enter full screen" title="Full screen"></button>
         <button class="mb-icon" id="mb-sai" aria-label="Ask Sai, the assistant" title="Ask Sai"></button>
-        <time class="mb-clock" id="mb-clock"></time>
+        <button class="mb-icon mb-clock" id="mb-clock" aria-expanded="false" title="Notification Centre"></button>
       </div>
     </header>
 
     <div class="icons" id="icons" aria-label="Desktop"></div>
+    <div class="tile-hint" id="tile-hint" hidden></div>
     <main id="windows" aria-label="Open windows"></main>
     <nav class="dock" id="dock" aria-label="Dock"></nav>
   </div>
 
   <div class="spotlight" id="spotlight" hidden>
     <div class="spot-box" role="dialog" aria-modal="true" aria-label="Search">
-      <input id="spot-in" type="search" placeholder="Search apps, links and actions" autocomplete="off" spellcheck="false" aria-controls="spot-list">
+      <input id="spot-in" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-label="Search" placeholder="Search apps, links and actions" autocomplete="off" spellcheck="false" aria-controls="spot-list">
       <ul id="spot-list" role="listbox" aria-label="Results"></ul>
     </div>
   </div>
@@ -74,6 +75,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="menu" id="menu" role="menu" hidden></div>
+
+  <aside class="nc" id="nc" aria-label="Notification Centre" hidden></aside>
 
   <div class="cc" id="cc" role="dialog" aria-label="Control Centre" hidden></div>
 

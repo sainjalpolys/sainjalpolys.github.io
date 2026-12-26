@@ -114,7 +114,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var root = document.documentElement;
-  var mobileQuery = window.matchMedia('(max-width: 767px)');
+  var mobileQuery = window.matchMedia('(max-width: 767px), (max-height: 480px)');
   var lightQuery = window.matchMedia('(prefers-color-scheme: light)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function motionOff() { return reduceMotion.matches || root.classList.contains('calm'); }
@@ -208,6 +208,9 @@
       '<g fill="#fff"><rect x="18" y="20" width="24" height="16" rx="3"/><rect x="58" y="20" width="24" height="16" rx="3"/><rect x="38" y="62" width="24" height="16" rx="3"/></g>' +
       '<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M42 28H58M30 36V50H50V62M70 36V50H50"/></g>' +
       '<circle cx="50" cy="50" r="3.5" fill="#ffd60a"/>',
+    files: sq('url(#os-light)') + '<path d="M20 30a5 5 0 0 1 5-5h16l6 6h28a5 5 0 0 1 5 5v8H20z" fill="url(#os-fback)"/>' +
+      '<rect x="20" y="38" width="60" height="17" rx="4" fill="url(#os-ffront)"/><rect x="20" y="58" width="60" height="17" rx="4" fill="url(#os-ffront)"/>' +
+      '<path d="M43 46.5h14M43 66.5h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>',
     launchpad: sq('url(#os-dark)') + [['#ff5f57', 24, 24], ['#febc2e', 43, 24], ['#28c840', 62, 24], ['#5ac8fa', 24, 43], ['#af52de', 43, 43], ['#ff9f0a', 62, 43], ['#0a84ff', 24, 62], ['#ff375f', 43, 62], ['#30d158', 62, 62]]
       .map(function (c) { return '<rect x="' + c[1] + '" y="' + c[2] + '" width="14" height="14" rx="4" fill="' + c[0] + '"/>'; }).join(''),
     trash: '<rect x="22" y="18" width="56" height="9" rx="4.5" fill="url(#os-metal)" stroke="rgba(0,0,0,.15)"/>' +
@@ -244,7 +247,8 @@
     if (!w) { var i = WALLS.map(function (x) { return x[0]; }).indexOf(settings.wall); w = WALLS[(i + 1) % WALLS.length][0]; }
     settings.wall = w; root.setAttribute('data-wall', w); local.set('os-wall', w); emit('settings');
   }
-  function setAccent(c) { settings.accent = c; root.style.setProperty('--accent', c); local.set('os-accent', c); emit('settings'); }
+  function paintAccent(c) { root.style.setProperty('--accent', c); root.style.setProperty('--on-accent', c === '#ff9f0a' || c === '#30d158' ? '#000' : '#fff'); }
+  function setAccent(c) { settings.accent = c; paintAccent(c); local.set('os-accent', c); emit('settings'); }
   function setDock(size, magnify) {
     if (size != null) { settings.dockSize = size; local.set('os-dock-size', size); }
     if (magnify != null) { settings.magnify = magnify; local.set('os-magnify', magnify ? 'on' : 'off'); }
@@ -290,12 +294,16 @@
 
   /* Tiny event bus so open windows (Settings, Control Centre, Music) refresh when state changes. */
   var listeners = {};
-  function on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); }
-  function emit(name) { (listeners[name] || []).forEach(function (fn) { try { fn(); } catch (e) { /* a closed window's listener */ } }); }
+  function on(name, fn, owner) { (listeners[name] = listeners[name] || []).push({ fn: fn, owner: owner }); } // with an owner element, the listener ends when that element is removed
+  function emit(name) {
+    listeners[name] = (listeners[name] || []).filter(function (l) { return !l.owner || l.owner.isConnected; });
+    listeners[name].forEach(function (l) { l.fn(); });
+  }
 
   /* ================= Apps ================= */
 
   var APPS = {
+    files:      { title: 'Files', w: 820, h: 520, render: renderFiles },
     about:      { title: 'About Me', w: 640, h: 560, render: renderAbout },
     experience: { title: 'Experience', w: 760, h: 520, render: renderExperience },
     projects:   { title: 'Projects', w: 780, h: 580, render: renderProjects },
@@ -315,7 +323,7 @@
     assistant: { label: 'Sai', run: function () { toggleSai(true); } },
     trash: { label: 'Trash', run: function () { toast('Trash is empty', 'Nothing gets thrown away here — everything ships.', 'trash'); } }
   };
-  var DOCK = ['launchpad', 'about', 'experience', 'projects', 'architecture', 'skills', 'notes', 'music', '|', 'terminal', 'browser', 'resume', 'mail', 'assistant', 'settings', '|', 'trash'];
+  var DOCK = ['files', 'launchpad', 'about', 'experience', 'projects', 'architecture', 'skills', 'notes', 'music', '|', 'terminal', 'browser', 'resume', 'mail', 'assistant', 'settings', '|', 'trash'];
   var DESKTOP_ICONS = [['resume', 'Résumé.pdf'], ['architecture', 'Architecture'], ['projects', 'Projects'], ['terminal', 'Terminal'], ['browser', 'Other versions']];
   function label(id) { return SPECIAL[id] ? SPECIAL[id].label : (APPS[id].label || APPS[id].title); }
   function launch(id, opts) { if (SPECIAL[id]) SPECIAL[id].run(); else openApp(id, opts); }
@@ -338,6 +346,92 @@
       '<a class="btn" href="' + DATA.github + '" target="_blank" rel="noopener">GitHub</a></div>';
     tickKeralaTime();
   }
+
+  /* Files: everything in the portfolio as folders. Click selects, double-click opens, Space previews. */
+  function fileTree() {
+    function app(id) { return { name: label(id), icon: id, kind: 'Application', about: 'Opens ' + APPS[id].title + '.', open: function () { openApp(id); } }; }
+    return [
+      ['Documents', [{ name: 'Résumé.pdf', icon: 'resume', kind: 'PDF document', about: DATA.summary, open: function () { openApp('resume'); } }].concat(NOTE_TITLES.map(function (n) {
+        return { name: n[0], icon: 'notes', kind: 'Note', about: n[1], open: function () { openApp('notes', { pane: n[0] }); } };
+      }))],
+      ['Projects', DATA.projects.map(function (p) { return { name: p.name, icon: 'projects', kind: p.role + ' · ' + (p.status === 'ongoing' ? 'ongoing' : 'delivered'), about: p.blurb, open: function () { openApp('projects', { project: p.id }); } }; })],
+      ['Architecture', ARCH.groups.reduce(function (all, g) { return all.concat(g[1].map(function (id) {
+        var extra = ARCH.extra.filter(function (p) { return p.id === id; })[0], t = archTitle(id);
+        return { name: t, icon: 'architecture', kind: 'Diagram · ' + g[0], about: extra ? extra.intro : 'Part of the Architecture app: ' + t + '.', open: function () { openApp('architecture', { pane: t }); } };
+      })); }, [])],
+      ['Applications', Object.keys(APPS).filter(function (id) { return id !== 'files'; }).map(app)],
+      ['Older versions', versions().map(function (v) { return { name: 'Portfolio ' + v, icon: 'browser', kind: 'Website', about: DATA.versionLabels[v] || 'An earlier version of this portfolio.', open: function () { window.open('/' + v + '/', '_blank', 'noopener'); } }; })]
+    ];
+  }
+  function renderFiles(body) {
+    var tree = fileTree(), at = 0, trail = [0], step = 0, view = 'grid', sel = null, shown = [];
+    body.innerHTML = '<div class="split files"><nav class="side" aria-label="Folders"><h3>Favourites</h3></nav><div class="files-main"><div class="toolbar">' +
+      '<button class="btn" data-f="back" aria-label="Back">‹</button><button class="btn" data-f="fwd" aria-label="Forward">›</button><b class="files-title"></b>' +
+      '<button class="btn" data-f="view" aria-label="Show as list"></button><input type="search" class="files-search" placeholder="Search" aria-label="Search files"></div>' +
+      '<div class="files-grid" aria-label="Files"></div><div class="files-foot" aria-live="polite"></div></div></div>';
+    var side = $('.side', body), grid = $('.files-grid', body), search = $('.files-search', body);
+    tree.forEach(function (f, i) {
+      var b = el('button', 'side-item'); b.textContent = f[0];
+      b.addEventListener('click', function () { if (i !== at) { trail = trail.slice(0, step + 1).concat(i); step++; } go(i); });
+      side.appendChild(b);
+    });
+    function go(i) { at = i; search.value = ''; draw(); }
+    function pick(i) {
+      sel = i;
+      $$('.file', grid).forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
+      foot();
+    }
+    function foot() { $('.files-foot', body).textContent = sel == null ? shown.length + (shown.length === 1 ? ' item' : ' items') : shown[sel].name + ' · ' + shown[sel].kind + ' · Space to preview, Enter to open'; }
+    function draw() {
+      var q = search.value.trim().toLowerCase(); sel = null;
+      shown = q ? tree.reduce(function (all, f) { return all.concat(f[1]); }, []).filter(function (x) { return (x.name + ' ' + x.kind).toLowerCase().indexOf(q) !== -1; }) : tree[at][1];
+      $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(!q && j === at)); });
+      $('.files-title', body).textContent = q ? 'Search results' : tree[at][0];
+      $('[data-f="back"]', body).disabled = step === 0; $('[data-f="fwd"]', body).disabled = step === trail.length - 1;
+      var v = $('[data-f="view"]', body); v.textContent = view === 'grid' ? '☰' : '▦'; v.setAttribute('aria-label', view === 'grid' ? 'Show as list' : 'Show as icons');
+      grid.className = 'files-grid ' + view; grid.innerHTML = '';
+      shown.forEach(function (x, i) {
+        var b = el('button', 'file', icon(x.icon) + '<span></span><small></small>');
+        b.children[1].textContent = x.name; b.children[2].textContent = x.kind; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function (e) { if (e.detail === 0 || e.pointerType === 'touch') x.open(); else pick(i); }); // keyboard and touch open straight away
+        b.addEventListener('dblclick', x.open);
+        b.addEventListener('focus', function () { if (b.matches(':focus-visible')) pick(i); });
+        b.addEventListener('keydown', function (e) {
+          var step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns(), ArrowUp: -columns() }[e.key], all = $$('.file', grid);
+          if (e.key === ' ') { e.preventDefault(); if (quick) closeQuickLook(); else quickLook(x, b); }
+          else if (step && all[i + step]) { e.preventDefault(); all[i + step].focus(); pick(i + step); }
+        });
+        grid.appendChild(b);
+      });
+      foot();
+    }
+    function columns() { var all = $$('.file', grid), top = all[0].offsetTop, n = 0; while (all[n] && all[n].offsetTop === top) n++; return n; }
+    body.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-f]'); if (!f) return;
+      if (f.dataset.f === 'view') { view = view === 'grid' ? 'list' : 'grid'; draw(); return; }
+      step += f.dataset.f === 'back' ? -1 : 1; go(trail[step]);
+    });
+    search.addEventListener('input', draw);
+    draw();
+    body.showPane = function (name) { tree.forEach(function (f, i) { if (f[0] === name) go(i); }); };
+  }
+
+  /* Quick Look: a peek at the selected file without opening it. */
+  var quick = null;
+  function quickLook(x, from) {
+    closeQuickLook();
+    quick = el('div', 'quick', '<div class="quick-box" role="dialog" aria-modal="true" aria-label="Quick Look"><header><button class="sai-close" aria-label="Close preview">×</button><b></b><button class="btn primary">Open</button></header>' +
+      '<div class="quick-body"><span class="quick-icon">' + icon(x.icon) + '</span><div><h2></h2><p class="meta"></p><p></p></div></div></div>');
+    $('header b', quick).textContent = x.name; $('h2', quick).textContent = x.name; $('.meta', quick).textContent = x.kind; $('.meta + p', quick).textContent = x.about;
+    quick.from = from; document.body.appendChild(quick); $('.btn', quick).focus();
+    $('.btn', quick).addEventListener('click', function () { closeQuickLook(); x.open(); });
+    quick.addEventListener('click', function (e) { if (e.target === quick || e.target.closest('.sai-close')) closeQuickLook(); });
+    quick.addEventListener('keydown', function (e) {
+      if (e.key === ' ') { e.preventDefault(); closeQuickLook(); }
+      if (e.key === 'Tab') { e.preventDefault(); var b = $$('button', quick); b[(b.indexOf(document.activeElement) + 1) % b.length].focus(); }
+    });
+  }
+  function closeQuickLook() { if (!quick) return; var f = quick.from; quick.remove(); quick = null; if (f && f.isConnected) f.focus(); }
 
   function renderExperience(body) {
     var list = DATA.voyage;
@@ -449,6 +543,7 @@
       {"id":"partner-integration","sidebar":"Partner integration","eyebrow":"Integration architecture","heading":"Adding a partner should not touch the domain","intro":"The domain calls a port in its own language. Behind the port, an anticorruption layer and one adapter per partner handle every format, outage and quirk.","kind":"flow","flow":{"cols":5,"rows":3,"nodes":[{"k":"domain","t":"Order & planning","s":"Domain model, own language","c":"compute","col":0,"row":1,"d":"Calls BookingPort.book(leg) with domain types only. It never sees a partner payload, partner code or partner error format."},{"k":"consumer","t":"Idempotent consumer","s":"Dedupe, ignore stale","c":"compute","col":0,"row":2,"d":"Drops duplicates by source event id. A late event is kept in the history but never moves the status backwards. Feeds repeat and arrive out of order."},{"k":"port","t":"Booking port","s":"Interface owned by domain","c":"platform","col":0,"row":0,"d":"A Java interface in the domain module. The integration module implements it, so dependencies point inward."},{"k":"tasks","t":"Cloud Tasks queue","s":"Outbound, with backoff","c":"async","col":1,"row":0,"d":"The port's implementation queues a command after commit and returns at once. If a partner is down, the call is retried. When retries run out, the booking is flagged for a person."},{"k":"pubsub","t":"Pub/Sub topic","s":"Normalised partner events","c":"msg","col":1,"row":2,"d":"Translated events in the domain language, such as ContainerGatedIn. Several contexts can subscribe without knowing which partner sent the event."},{"k":"mapping","t":"Code mappings","s":"Partner codes to our codes","c":"data","col":2,"row":0,"d":"Rows in PostgreSQL that map each partner's location, equipment and status codes to master data. A new partner is mostly new rows."},{"k":"acl","t":"Anticorruption layer","s":"Translate or reject","c":"edge","col":2,"row":1,"d":"Translates between domain and partner models in both directions. An outbound request it cannot map is rejected with a clear reason. An inbound event is parked for review."},{"k":"raw","t":"Raw message store","s":"Cloud Storage, as received","c":"data","col":2,"row":2,"d":"The adapter stores each inbound payload before anything is translated. A mapping bug can then be fixed by replaying messages, and a dispute has the original evidence."},{"k":"bookad","t":"Booking adapter","s":"One client per partner","c":"compute","col":3,"row":0,"d":"Owns auth, rate limits and the partner's REST contract. It sends a stable booking key, or looks the booking up before a retry if the partner has no such key. The answer returns as an event."},{"k":"trackad","t":"Tracking adapter","s":"Webhook or polling","c":"compute","col":3,"row":2,"d":"Receives pushed status events, or polls on a Cloud Scheduler trigger. It archives the payload, then acknowledges it. Both routes emit the same raw event shape."},{"k":"docad","t":"Document adapter","s":"Transport documents","c":"compute","col":3,"row":1,"d":"Sends document data to the partner and stores the returned files in Cloud Storage. Partner templates stay out of the domain."},{"k":"bookapi","t":"Carrier booking","s":"Partner REST API","c":"external","col":4,"row":0,"d":"An external booking API. It is versioned, rate-limited and sometimes unavailable, on the partner's schedule."},{"k":"trackapi","t":"Tracking provider","s":"Push or pull status","c":"external","col":4,"row":2,"d":"An external status feed. It may send duplicates, events out of order, and codes that change without notice."},{"k":"docapi","t":"Document platform","s":"Partner document service","c":"external","col":4,"row":1,"d":"An external service that produces or exchanges transport documents in its own format."}],"edges":[{"from":"domain","to":"port","label":"book(leg)"},{"from":"port","to":"tasks","label":"enqueue command"},{"from":"tasks","to":"acl","label":"deliver, retry"},{"from":"acl","to":"mapping","label":"look up codes"},{"from":"acl","to":"bookad","label":"partner request"},{"from":"bookad","to":"bookapi","label":"idempotency key"},{"from":"acl","to":"docad","label":"document request"},{"from":"docad","to":"docapi","label":"document data"},{"from":"trackapi","to":"trackad","label":"status events","dashed":true},{"from":"trackad","to":"raw","label":"archive first","dashed":true},{"from":"trackad","to":"acl","label":"raw event","dashed":true},{"from":"raw","to":"acl","label":"replay","dashed":true},{"from":"acl","to":"pubsub","label":"ContainerGatedIn","dashed":true},{"from":"pubsub","to":"consumer","label":"at-least-once","dashed":true},{"from":"consumer","to":"domain","label":"apply if newer"}],"zones":[{"t":"Domain","col0":0,"row0":0,"col1":0,"row1":2},{"t":"Integration boundary","col0":1,"row0":0,"col1":3,"row1":2},{"t":"Partners","col0":4,"row0":0,"col1":4,"row1":2}]},"cards":[{"t":"One contract per capability","p":"Booking, tracking and documents each get a contract and one adapter per partner. A new carrier means an adapter plus mapping rows, not a domain change."},{"t":"Never call a partner in a request","p":"Outbound calls go through Cloud Tasks with backoff. The user sees 'booking requested' at once, and a short partner outage becomes a delay, not an error."},{"t":"Idempotency on both sides","p":"Outbound calls carry a stable key, so a retry does not double-book. Inbound events are deduped by event id, and stale ones never overwrite newer status."},{"t":"Store raw before you translate","p":"Keep every inbound payload in Cloud Storage. Mapping bugs become replays, and disputes are settled with the partner's own message."}],"points":["Dependencies point inward: the integration module depends on the domain, never the other way round.","The anticorruption layer never guesses. A silent default location is worse than a visible failure.","Partner status codes collapse into a small domain status set. Unknown codes are parked for review and replayed once mapped."]},
       {"id":"partner-resilience","sidebar":"Resilience toolkit","eyebrow":"Resilience · Partners","heading":"Wrapping a flaky partner API without hurting callers","intro":"Partner APIs time out, rate-limit and fail at the worst moment. These wrappers stop a slow partner from becoming our outage, and they keep writes from being lost or applied twice.","kind":"flow","flow":{"cols":5,"rows":3,"nodes":[{"k":"svc","t":"Booking service","s":"Caller with a deadline","c":"compute","col":0,"row":0,"d":"The caller has its own deadline from the user request. Every in-process retry and wait must fit inside it."},{"k":"retry","t":"Retry","s":"Backoff + full jitter","c":"platform","col":1,"row":0,"d":"Retries only transient failures: timeouts, 429, 502, 503 and 504. It honours Retry-After when the wait fits the deadline. An open breaker or a full bulkhead is not retried."},{"k":"breaker","t":"Circuit breaker","s":"Failure + slow-call rate","c":"platform","col":2,"row":0,"d":"It opens when the failure or slow-call rate over a sliding window passes a threshold. In half-open, a few trial calls decide whether it closes again."},{"k":"bulkhead","t":"Bulkhead","s":"Call limit per partner","c":"platform","col":3,"row":0,"d":"It caps concurrent calls to this partner from each instance. When it is full, calls are rejected at once. The breaker ignores those rejections, because they say nothing about the partner."},{"k":"timeout","t":"Timeout","s":"Per-attempt limit","c":"platform","col":4,"row":0,"d":"Each attempt gets a connect timeout and a limit on its total time. Without one, a slow partner can hold threads and connections until the whole service stalls."},{"k":"partner","t":"Partner API","s":"Outside our control","c":"external","col":4,"row":1,"d":"An external system we do not control. It can be slow, rate-limited, or succeed after we have stopped waiting."},{"k":"fallback","t":"Fallback (reads)","s":"Cached copy, flagged stale","c":"data","col":0,"row":1,"d":"When a read fails or the breaker is open, return the last known value, marked as stale. If nothing is cached, the caller gets a clear error."},{"k":"defer","t":"Deferred write","s":"Cloud Task + stable key","c":"async","col":1,"row":1,"d":"The write is saved as pending, then handed to a Cloud Task. Cloud Tasks does the retrying here, so the handler skips the in-process retry. Every attempt sends the same idempotency key."},{"k":"metrics","t":"Resilience metrics","s":"Breaker state, rejections","c":"ops","col":2,"row":1,"d":"Breaker transitions, bulkhead rejections and retry counts are emitted as metrics. A breaker that stays open raises an alert."},{"k":"parked","t":"Parked writes","s":"Table, not a built-in DLQ","c":"data","col":1,"row":2,"d":"Cloud Tasks has no dead-letter queue. The handler marks the saved row as parked on its last attempt, with the error. A scheduled sweep finds rows stuck in pending."},{"k":"ops","t":"Runbook replay","s":"Fix cause, then re-enqueue","c":"ops","col":2,"row":2,"d":"An operator fixes the cause, then replays the row as a new task with the same idempotency key. Partner keys can expire, so the runbook checks the booking status first."}],"edges":[{"from":"svc","to":"retry","label":"call"},{"from":"retry","to":"breaker","label":"each attempt"},{"from":"breaker","to":"bulkhead","label":"closed: pass"},{"from":"bulkhead","to":"timeout","label":"permit acquired"},{"from":"timeout","to":"partner","label":"HTTP, keyed writes"},{"from":"retry","to":"fallback","label":"read failed","dashed":true},{"from":"fallback","to":"svc","label":"stale copy","dashed":true},{"from":"retry","to":"defer","label":"write failed","dashed":true},{"from":"defer","to":"breaker","label":"task attempt","dashed":true},{"from":"breaker","to":"metrics","label":"state change","dashed":true},{"from":"defer","to":"parked","label":"last attempt failed","dashed":true},{"from":"parked","to":"ops","label":"alert + inspect","dashed":true},{"from":"ops","to":"defer","label":"replay","dashed":true}],"zones":[{"t":"Call wrappers, outer to inner","col0":1,"row0":0,"col1":4,"row1":0},{"t":"Recovery","col0":1,"row0":2,"col1":2,"row1":2}]},"cards":[{"t":"Order the wrappers","p":"Retry sits outside the breaker, and the timeout sits inside each attempt. Retry must treat an open breaker as final, or it keeps knocking on a closed door."},{"t":"Jitter or stampede","p":"Clients that fail together retry together, even with exponential backoff. Full jitter spreads them out. Total retry time must fit the caller's deadline."},{"t":"A timeout is not a no","p":"The partner may have made the booking anyway. Resend with the same idempotency key, or check the status first if the partner ignores keys."},{"t":"Isolate per partner","p":"A bulkhead caps concurrent calls per partner, so one slow integration uses up its own permits and not the capacity serving every other request."}],"points":["Retry only transient failures. Never retry a 400. Retry a 401 once at most, with a fresh token.","Reads fall back to stale data. Transient write failures become 'accepted, pending'.","Failed writes are parked with their error, so nothing is silently dropped."]}
     ],
+    titles: { process: 'How I architect', reference: 'Reference architecture', outbox: 'Events without dual writes', jobs: 'Long-running jobs', security: 'Security in layers', capacity: 'Capacity on a napkin', adrs: 'Trade-offs I weigh' },
     /* Sidebar order. Ids are the hand-drawn panes in renderArchitecture plus the ids in extra. */
     groups: [
       ['Method', ['process', 'capacity', 'adrs']],
@@ -459,6 +554,7 @@
     ]
   };
 
+  function archTitle(id) { return ARCH.titles[id] || ARCH.extra.filter(function (p) { return p.id === id; })[0].sidebar; }
   function renderArchitecture(body) {
     var own = { process: ['How I architect', paneProcess], reference: ['Reference architecture', paneReference], outbox: ['Events without dual writes', paneOutbox],
       jobs: ['Long-running jobs', paneJobs], security: ['Security in layers', paneSecurity], capacity: ['Capacity on a napkin', paneCapacity], adrs: ['Trade-offs I weigh', paneAdrs] };
@@ -826,22 +922,23 @@
     show(0);
   }
 
+  var NOTE_TITLES = [['How I think', 'Six cards I always play'], ['Left brain, right brain', 'Exactly in the middle'], ['The whole chain', 'Not just ships'], ['Now', 'What I’m up to']];
   function renderNotes(body) {
     var notes = [
-      { title: 'How I think', sub: 'Six cards I always play', html: function () {
+      { title: NOTE_TITLES[0][0], sub: NOTE_TITLES[0][1], html: function () {
         return '<ol>' + DATA.principles.map(function (p) { return '<li><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>';
       } },
-      { title: 'Left brain, right brain', sub: 'Exactly in the middle', html: function () {
+      { title: NOTE_TITLES[1][0], sub: NOTE_TITLES[1][1], html: function () {
         return '<p>I once took one of those personality tests that are supposed to tell you if you’re left-brained or right-brained. I’m exactly in the middle, which is apparently pretty rare. That probably explains why my two best subjects in school were English and Math — and why I chose a career that’s both highly creative and highly technical.</p>' +
           '<div class="modes"><div><b>∑ Math</b>Logic & algorithms · data structures · systems that add up</div><div><b>¶ English</b>Words & stories · design docs people read · systems that make sense</div></div>' +
           '<p class="meta">Just for fun, of course. My real favourite subject? Maths — then science.</p>';
       } },
-      { title: 'The whole chain', sub: 'Not just ships', html: function () {
+      { title: NOTE_TITLES[2][0], sub: NOTE_TITLES[2][1], html: function () {
         return '<p>Across the platforms I’ve built, the software covers logistics end to end — from master data and rates to orders, fleet, execution and invoicing — for every mode that moves a container.</p>' +
           '<div class="modes">' + DATA.modes.map(function (m) { return '<div><b>' + m[0] + '</b>' + m[1] + '</div>'; }).join('') + '</div>' +
           '<p class="meta">From master data to invoice:</p>' + chips(DATA.chain.map(function (c, i) { return (i + 1) + ' · ' + c; }), 'accent');
       } },
-      { title: 'Now', sub: 'What I’m up to', html: function () {
+      { title: NOTE_TITLES[3][0], sub: NOTE_TITLES[3][1], html: function () {
         return '<p>Solution Architect at Rappit, designing a cloud-native logistics platform on Google Cloud — currently the cost calculation and route optimisation engine for multi-leg container moves.</p><p>On the side: exploring where GenAI and LLM agents fit inside dependable enterprise systems.</p>';
       } }
     ];
@@ -857,6 +954,7 @@
       main.innerHTML = '<h2>' + notes[i].title + '</h2><p class="meta">' + notes[i].sub + '</p>' + notes[i].html();
     }
     show(0);
+    body.showPane = function (name) { NOTE_TITLES.forEach(function (t, i) { if (t[0] === name) show(i); }); };
   }
 
   function renderResume(body) {
@@ -914,14 +1012,14 @@
     var PANES = [
       ['Appearance', '#0a84ff', '◐', appearance], ['Wallpaper', '#30b0ff', '▧', wallpaper], ['Desktop & Dock', '#1d1d1f', '▭', dock],
       ['Displays', '#5e5ce6', '☀', displays], ['Notifications', '#ff453a', '◉', notifications], ['Sound', '#ff375f', '♪', sound],
-      ['Accessibility', '#0a84ff', '♿', accessibility], ['Privacy & Security', '#636366', '⛨', privacy], ['About', '#8e8e93', 'ⓘ', about]
+      ['Accessibility', '#0a84ff', '♿', accessibility], ['Keyboard', '#636366', '⌨', keyboard], ['Privacy & Security', '#636366', '⛨', privacy], ['About', '#8e8e93', 'ⓘ', about]
     ];
     var panes = PANES.map(function (p) { return p[0]; });
     body.innerHTML = '<div class="split settings"><nav class="side" aria-label="Settings"><div class="side-profile"><img src="' + DATA.photo + '" alt=""><span><b>' + DATA.name + '</b><small>Portfolio account</small></span></div></nav><section class="main" aria-live="polite"></section></div>';
-    var side = $('.side', body), main = $('.main', body), current = 0;
+    var side = $('.side', body), main = $('.main', body), current = 0, sliding = false;
     PANES.forEach(function (p, i) {
       var b = el('button', 'side-item', '<span class="sym" style="background:' + p[1] + '">' + p[2] + '</span>' + p[0]);
-      b.addEventListener('click', function () { show(i); });
+      b.addEventListener('click', function () { show(i); stagger(main); });
       side.appendChild(b);
     });
     function show(i) {
@@ -929,12 +1027,11 @@
       $$('.side-item', side).forEach(function (b, j) { b.setAttribute('aria-current', String(i === j)); });
       main.innerHTML = '';
       PANES[i][3]();
-      stagger(main);
     }
     function group(title, rows, note) { var g = el('div', 'set-group', title ? '<h4>' + title + '</h4>' : ''); rows.forEach(function (r) { g.appendChild(r); }); main.appendChild(g); if (note) main.appendChild(el('p', 'set-note', note)); }
     function row(labelText, control) { var r = el('div', 'set-row', '<span>' + labelText + '</span>'); r.appendChild(control); return r; }
     function toggle(on, label, fn) { var t = el('input'); t.type = 'checkbox'; t.className = 'switch'; t.checked = on; t.setAttribute('aria-label', label); t.addEventListener('change', function () { fn(t.checked); }); return t; }
-    function slider(min, max, step, value, label, fn) { var s = el('input'); s.type = 'range'; s.min = min; s.max = max; s.step = step; s.value = value; s.setAttribute('aria-label', label); s.addEventListener('input', function () { fn(+s.value); }); return s; }
+    function slider(min, max, step, value, label, fn) { var s = el('input'); s.type = 'range'; s.min = min; s.max = max; s.step = step; s.value = value; s.setAttribute('aria-label', label); s.addEventListener('input', function () { sliding = true; fn(+s.value); sliding = false; }); return s; }
     function displays() {
       main.appendChild(el('h2', 'h', 'Displays'));
       group('', [row('Brightness', slider(0.4, 1, 0.02, prefs.brightness, 'Brightness', function (v) { setPref('brightness', v); })),
@@ -964,6 +1061,15 @@
         row('Reduce transparency', toggle(prefs.solid, 'Reduce transparency', function (v) { setPref('solid', v); })),
         row('Larger text', toggle(prefs.bigText, 'Larger text', function (v) { setPref('bigText', v); }))
       ], 'Reduce motion is also switched on automatically if your device asks for less motion.');
+    }
+    function keyboard() {
+      main.appendChild(el('h2', 'h', 'Keyboard shortcuts'));
+      var mac = /Mac|iPhone|iPad/.test(navigator.platform), cmd = mac ? '⌘' : 'Ctrl', alt = mac ? '⌥' : 'Alt';
+      [['General', [['Search', cmd + ' K'], ['Search, when not typing', '/'], ['Close a menu or panel', 'Esc']]],
+        ['Windows', [['Mission Control', 'F3'], ['Mission Control', 'Ctrl ↑'], ['Launchpad', 'F4'], ['Close window', alt + ' W'], ['Minimise window', alt + ' M']]],
+        ['Files', [['Open', 'Enter'], ['Quick Look', 'Space'], ['Move between files', '← ↑ ↓ →']]]
+      ].forEach(function (g) { group(g[0], g[1].map(function (k) { return row(k[0], el('kbd', '', k[1])); })); });
+      main.appendChild(el('p', 'set-note', 'With the mouse: drag a window to the left or right edge to fill half the screen, or to the top to fill it all. Drag any edge to resize.'));
     }
     function privacy() {
       main.appendChild(el('h2', 'h', 'Privacy & Security'));
@@ -1010,8 +1116,7 @@
     }
     function dock() {
       main.appendChild(el('h2', 'h', 'Desktop & Dock'));
-      var size = el('input'); size.type = 'range'; size.min = 40; size.max = 72; size.value = settings.dockSize; size.setAttribute('aria-label', 'Dock size');
-      size.addEventListener('input', function () { setDock(+size.value); });
+      var size = slider(40, 72, 1, settings.dockSize, 'Dock size', function (v) { setDock(v); });
       var mag = el('input'); mag.type = 'checkbox'; mag.className = 'switch'; mag.checked = settings.magnify; mag.setAttribute('aria-label', 'Magnification');
       mag.addEventListener('change', function () { setDock(null, mag.checked); });
       group('Dock', [row('Size', size), row('Magnification', mag),
@@ -1032,8 +1137,13 @@
       var r = el('div', 'row'); r.appendChild(reset); r.appendChild(restartBtn); main.appendChild(r);
     }
     show(0);
-    on('settings', function () { if (body.isConnected) show(current); });
-    document.addEventListener('fullscreenchange', function () { if (body.isConnected && current === 0) show(0); });
+    stagger(main);
+    on('settings', function () {
+      if (sliding) return;
+      var focusable = 'button, input', at = $$(focusable, main).indexOf(document.activeElement), top = main.scrollTop;
+      show(current); main.scrollTop = top;
+      if (at !== -1 && $$(focusable, main)[at]) $$(focusable, main)[at].focus();
+    }, body);
     body.showPane = function (name) { var i = panes.indexOf(name); if (i >= 0) show(i); };
   }
 
@@ -1051,6 +1161,7 @@
     if (music.ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { toast('Music', 'This browser can’t play generated audio.', 'music'); return false; }
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even with the silent switch on
     music.ctx = new AC();
     music.master = music.ctx.createGain(); music.master.gain.value = music.volume;
     music.analyser = music.ctx.createAnalyser(); music.analyser.fftSize = 64;
@@ -1160,10 +1271,12 @@
       ctx2d.font = '700 15px ' + FONT; ctx2d.fillText('SAINJAL OS RADIO', 16, 30);
       var secs = Math.floor(((music.playing ? Date.now() - music.startedAt : music.elapsed) || 0) / 1000);
       $('.elapsed', body).textContent = Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) + ' · loops forever';
-      requestAnimationFrame(draw);
+      drawing = music.playing;
+      if (drawing) requestAnimationFrame(draw);
     }
+    var drawing = false;
     refresh(); draw();
-    on('music', function () { if (body.isConnected) refresh(); });
+    on('music', function () { refresh(); if (!drawing) draw(); }, body);
   }
 
   /* ================= Terminal ================= */
@@ -1267,7 +1380,7 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = history[hi]; }
       else if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); hi = Math.min(history.length, hi + 1); input.value = history[hi] || ''; }
-      else if (e.key === 'Tab') {
+      else if (e.key === 'Tab' && !e.shiftKey && input.value) {
         e.preventDefault();
         var parts = input.value.split(' '), word = parts[parts.length - 1].toLowerCase();
         var pool = parts.length === 1 ? Object.keys(CMDS) : parts[0] === 'open' ? Object.keys(APPS) : Object.keys(FILES);
@@ -1284,7 +1397,7 @@
 
   var allSkills = [];
   DATA.skills.forEach(function (s) { s.groups.forEach(function (g) { g[1].forEach(function (k) { allSkills.push([k, s.name]); }); }); });
-  var APP_WORDS = { architecture: 'architecture', architect: 'architecture', diagrams: 'architecture', diagram: 'architecture', about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
+  var APP_WORDS = { files: 'files', file: 'files', finder: 'files', architecture: 'architecture', architect: 'architecture', diagrams: 'architecture', diagram: 'architecture', about: 'about', experience: 'experience', career: 'experience', projects: 'projects', project: 'projects', skills: 'skills', notes: 'notes', music: 'music', terminal: 'terminal', resume: 'resume', cv: 'resume', mail: 'mail', contact: 'mail', settings: 'settings', versions: 'browser', browser: 'browser' };
 
   function answer(raw) {
     var q = (raw || '').toLowerCase().replace(/[?!.]/g, ' ').trim();
@@ -1336,6 +1449,7 @@
   }
   function saiAsk(text, spoken) {
     text = text.trim(); if (!text) return;
+    if (/\b(play|music|song|lo-?fi|next)\b/i.test(text) && ensureAudio()) music.ctx.resume();
     saiSay(text, 'me');
     sai.el.classList.add('thinking');
     setTimeout(function () {
@@ -1379,11 +1493,12 @@
     var w = wins[id];
     if (w) {
       if (w.classList.contains('minimized')) { w.classList.remove('minimized'); zoomFromDock(w, id, false); }
-      focusWin(w); applyOpts(w, opts); return w;
+      if (w.leaving) { w.leaving.cancel(); w.leaving = null; } // re-opened while still shrinking into the Dock
+      focusWin(w); takeFocus(w); applyOpts(w, opts); return w;
     }
     w = el('section', 'win');
     w.dataset.app = id;
-    w.setAttribute('role', 'dialog');
+    w.setAttribute('role', 'dialog'); w.tabIndex = -1;
     w.setAttribute('aria-label', app.title);
     w.innerHTML = '<header class="win-bar"><div class="lights">' +
       '<button class="light close" aria-label="Close ' + app.title + '"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>' +
@@ -1400,8 +1515,11 @@
     updateDock();
     applyOpts(w, opts);
     zoomFromDock(w, id, true);
+    takeFocus(w);
     return w;
   }
+  function takeFocus(w) { if (!w.contains(document.activeElement)) w.focus({ preventScroll: true }); }
+  function passFocus(w) { var t = topWindow() || $('.dock-item[data-app="' + w.dataset.app + '"]', dockEl); if (t && !t.contains(document.activeElement)) t.focus({ preventScroll: true }); }
 
   /* Windows grow out of their dock icon and shrink back into it (a genie-style scale and squeeze). */
   function dockPoint(id, w) {
@@ -1427,7 +1545,8 @@
       { offset: 0.45, transform: 'translate(' + p.dx * 0.35 + 'px,' + p.dy * 0.55 + 'px) scale(0.55, 0.8) skewX(' + (p.dx > 0 ? -6 : 6) + 'deg)', opacity: 0.9 },
       { transform: 'translate(' + p.dx + 'px,' + p.dy + 'px) scale(0.05, 0.03)', opacity: 0 }
     ], { duration: 460, easing: 'cubic-bezier(.55,.05,.7,.4)' });
-    a.onfinish = done;
+    w.leaving = a;
+    a.onfinish = function () { w.leaving = null; done(); };
   }
   function applyOpts(w, opts) {
     if (!opts) return;
@@ -1452,22 +1571,126 @@
     var bar = $('.win-bar', w);
     $('.light.close', w).addEventListener('click', function () { closeWin(w); });
     $('.light.min', w).addEventListener('click', function () { minimizeWin(w); });
-    $('.light.max', w).addEventListener('click', function () { w.classList.toggle('maxed'); });
-    bar.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) w.classList.toggle('maxed'); });
+    $('.light.max', w).addEventListener('click', function () { toggleZoom(w); });
+    bar.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) toggleZoom(w); });
     w.addEventListener('pointerdown', function () { focusWin(w); }, true);
     w.addEventListener('focusin', function () { if (!w.classList.contains('active')) focusWin(w); });
-    bar.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || e.target.closest('button') || w.classList.contains('maxed') || isMobile()) return;
-      var dx = e.clientX - w.offsetLeft, dy = e.clientY - w.offsetTop;
-      bar.setPointerCapture(e.pointerId);
-      function move(ev) {
-        var x = Math.max(80 - w.offsetWidth, Math.min(ev.clientX - dx, window.innerWidth - 80));
-        var y = Math.max(30, Math.min(ev.clientY - dy, window.innerHeight - 44));
-        w.style.left = x + 'px'; w.style.top = y + 'px';
-      }
-      function up() { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); }
-      bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+    bar.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) startDrag(w, bar, e); });
+    ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(function (dir) {
+      var h = el('span', 'rz rz-' + dir); h.setAttribute('aria-hidden', 'true');
+      h.addEventListener('pointerdown', function (e) { startResize(w, h, dir, e); });
+      w.appendChild(h);
     });
+  }
+
+  function track(handle, e, move, done) {
+    handle.setPointerCapture(e.pointerId);
+    function up(ev) { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); done(ev); }
+    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  }
+  function setBox(w, b) { w.style.left = b.x + 'px'; w.style.top = b.y + 'px'; w.style.width = b.w + 'px'; w.style.height = b.h + 'px'; }
+  function getBox(w) { return { x: w.offsetLeft, y: w.offsetTop, w: w.offsetWidth, h: w.offsetHeight }; }
+
+  /* Space a window may fill: below the menu bar, above the Dock. */
+  function workArea() {
+    var top = $('.menubar').offsetHeight, bottom = prefs.dockHide ? 0 : dockEl.offsetHeight + 18;
+    return { x: 0, y: top, w: window.innerWidth, h: window.innerHeight - top - bottom };
+  }
+  function tileBox(zone) {
+    var a = workArea(), g = 8;
+    if (zone === 'left') return { x: g, y: a.y + g, w: a.w / 2 - g * 1.5, h: a.h - g * 2 };
+    if (zone === 'right') return { x: a.w / 2 + g / 2, y: a.y + g, w: a.w / 2 - g * 1.5, h: a.h - g * 2 };
+    return { x: g, y: a.y + g, w: a.w - g * 2, h: a.h - g * 2 };
+  }
+  function tile(w, zone) {
+    if (!w || isMobile()) return;
+    if (!w.tiled && !w.classList.contains('maxed')) w.floatBox = getBox(w);
+    w.classList.remove('maxed');
+    w.tiled = zone; setBox(w, tileBox(zone));
+  }
+  function untile(w) {
+    if (!w || (!w.tiled && !w.classList.contains('maxed'))) return;
+    w.classList.remove('maxed'); w.tiled = null;
+    if (w.floatBox) setBox(w, w.floatBox);
+  }
+  function toggleZoom(w) {
+    if (!w || isMobile()) return;
+    if (w.tiled || w.classList.contains('maxed')) { untile(w); return; }
+    w.floatBox = getBox(w); w.classList.add('maxed');
+  }
+
+  function startDrag(w, bar, e) {
+    if (e.button !== 0 || isMobile() || mission) return;
+    var sx = e.clientX, sy = e.clientY, dx = sx - w.offsetLeft, dy = sy - w.offsetTop, zone = null, moving = false, hint = $('#tile-hint');
+    track(bar, e, function (ev) {
+      if (!moving) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+        moving = true; w.classList.add('moving');
+        if (w.tiled || w.classList.contains('maxed')) { // pull a tiled window off: it returns to its own size under the pointer
+          var ratio = dx / w.offsetWidth; untile(w); dx = ratio * w.offsetWidth; dy = Math.min(dy, 30);
+        }
+      }
+      w.style.left = Math.max(80 - w.offsetWidth, Math.min(ev.clientX - dx, window.innerWidth - 80)) + 'px';
+      w.style.top = Math.max(30, Math.min(ev.clientY - dy, window.innerHeight - 44)) + 'px';
+      zone = ev.clientX <= 6 ? 'left' : ev.clientX >= window.innerWidth - 6 ? 'right' : ev.clientY <= 8 ? 'fill' : null;
+      hint.hidden = !zone;
+      if (zone) setBox(hint, tileBox(zone));
+    }, function (ev) {
+      w.classList.remove('moving'); hint.hidden = true;
+      if (zone && ev.type === 'pointerup') tile(w, zone);
+    });
+  }
+  function startResize(w, handle, dir, e) {
+    if (e.button !== 0 || isMobile() || mission) return;
+    e.preventDefault();
+    var b = getBox(w), sx = e.clientX, sy = e.clientY, minW = 300, minH = 200;
+    w.classList.remove('maxed'); w.tiled = null; setBox(w, b); w.classList.add('moving');
+    track(handle, e, function (ev) {
+      var mx = ev.clientX - sx, my = ev.clientY - sy, n = { x: b.x, y: b.y, w: b.w, h: b.h };
+      if (dir.indexOf('e') !== -1) n.w = Math.max(minW, b.w + mx);
+      if (dir.indexOf('s') !== -1) n.h = Math.max(minH, b.h + my);
+      if (dir.indexOf('w') !== -1) { n.w = Math.max(minW, b.w - mx); n.x = b.x + b.w - n.w; }
+      if (dir.indexOf('n') !== -1) { n.h = Math.max(minH, Math.min(b.h - my, b.y + b.h - 30)); n.y = b.y + b.h - n.h; }
+      setBox(w, n);
+    }, function () { w.classList.remove('moving'); });
+  }
+  /* The browser window changed size: keep every window reachable. */
+  function refitWindows() {
+    if (mission) endMission();
+    if (isMobile()) return;
+    var a = workArea();
+    Object.keys(wins).forEach(function (id) {
+      var w = wins[id];
+      if (w.tiled) { setBox(w, tileBox(w.tiled)); return; }
+      var s = w.style, width = Math.min(parseFloat(s.width), a.w - 20), height = Math.min(parseFloat(s.height), a.h - 12);
+      setBox(w, { x: Math.max(10, Math.min(parseFloat(s.left), a.w - width - 10)), y: Math.max(a.y + 6, Math.min(parseFloat(s.top), a.y + a.h - height - 6)), w: width, h: height });
+    });
+  }
+
+  /* Mission Control: spread every open window out, pick one. */
+  var mission = null;
+  function toggleMission() { if (mission) endMission(); else startMission(); }
+  function startMission() {
+    var list = $$('.win:not(.minimized):not(.closing)');
+    if (isMobile() || !list.length) return;
+    closeOverlays('mission'); toggleSai(false);
+    list.sort(function (a, b) { return a.offsetLeft - b.offsetLeft; });
+    var a = workArea(), cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols), gap = 36;
+    var cw = (a.w - gap * (cols + 1)) / cols, ch = (a.h - gap * (rows + 1)) / rows;
+    mission = list; $('#desktop').classList.add('mission');
+    list.forEach(function (w, i) {
+      var row = Math.floor(i / cols), inRow = row === rows - 1 ? list.length - row * cols : cols, s = Math.min(cw / w.offsetWidth, ch / w.offsetHeight, 0.9);
+      var x = (a.w - inRow * (cw + gap) + gap) / 2 + (i % cols) * (cw + gap) + (cw - w.offsetWidth * s) / 2, y = a.y + gap + row * (ch + gap) + (ch - w.offsetHeight * s) / 2;
+      w.style.transformOrigin = '0 0';
+      w.style.transform = 'translate(' + (x - w.offsetLeft) + 'px,' + (y - w.offsetTop) + 'px) scale(' + s + ')';
+    });
+  }
+  function endMission(pick) {
+    if (!mission) return;
+    var list = mission; mission = null;
+    list.forEach(function (w) { w.style.transform = ''; });
+    if (pick) focusWin(pick);
+    setTimeout(function () { if (!mission) { $('#desktop').classList.remove('mission'); list.forEach(function (w) { w.style.transformOrigin = ''; }); } }, motionOff() ? 0 : 300);
   }
 
   function focusWin(w) {
@@ -1489,12 +1712,15 @@
     w.classList.add('closing');
     setTimeout(function () { w.remove(); }, motionOff() ? 0 : 140);
     updateDock();
+    var had = w.contains(document.activeElement);
     focusWin(topWindow());
+    if (had) passFocus(w);
   }
   function minimizeWin(w) {
-    if (!w || w.classList.contains('minimized')) return;
+    if (!w || w.leaving || w.classList.contains('minimized')) return;
+    var had = w.contains(document.activeElement);
     w.classList.remove('active');
-    genieToDock(w, w.dataset.app, function () { w.classList.add('minimized'); focusWin(topWindow()); });
+    genieToDock(w, w.dataset.app, function () { w.classList.add('minimized'); focusWin(topWindow()); if (had) passFocus(w); });
   }
 
   /* ================= Dock, desktop icons, Launchpad ================= */
@@ -1516,7 +1742,19 @@
         it.style.setProperty('--s', (1 + 0.5 * Math.max(0, 1 - d / 140)).toFixed(3));
       });
     });
+    dockEl.addEventListener('contextmenu', function (e) {
+      e.preventDefault(); closeOverlays('menu');
+      var b = e.target.closest('.dock-item'), r = (b || dockEl).getBoundingClientRect();
+      showMenu(b ? dockMenu(b.dataset.app) : [[prefs.dockHide ? 'Turn Hiding Off' : 'Turn Hiding On', function () { setPref('dockHide', !prefs.dockHide); }],
+        [settings.magnify ? 'Turn Magnification Off' : 'Turn Magnification On', function () { setDock(null, !settings.magnify); }], '-', ['Dock Settings…', 'pane:Desktop & Dock']],
+        b ? r.left : e.clientX, r.top - 8, 'context', true);
+    });
     dockEl.addEventListener('mouseleave', function () { items.forEach(function (it) { it.style.setProperty('--s', 1); }); });
+  }
+  function dockMenu(id) {
+    var w = wins[id], open = [w ? 'Show' : 'Open', function () { launch(id); }];
+    if (!w) return [[label(id)], '-', open];
+    return [[label(id)], '-', open].concat(w.classList.contains('minimized') ? [] : [['Minimise', function () { minimizeWin(w); }]]).concat(['-', ['Quit', function () { closeWin(w); }]]);
   }
   function fitDock() {
     var n = $$('.dock-item', dockEl).length || 1;
@@ -1536,7 +1774,7 @@
     Object.keys(APPS).concat(['assistant']).forEach(function (id) { if (!shown[id]) addIcon(id, label(id), 'mobile-only'); });
     function addIcon(id, text, cls) {
       var b = el('button', 'dicon ' + cls, icon(id) + '<span>' + text + '</span>');
-      b.addEventListener('click', function () { launch(id); });
+      b.addEventListener('click', function (e) { if (isMobile() || e.pointerType === 'touch' || e.detail !== 1) launch(id); else b.focus(); });
       box.appendChild(b);
     }
   }
@@ -1629,25 +1867,26 @@
     File: function () { return [['New Message', 'open:mail'], ['Open Résumé', 'open:resume'], ['Download Résumé', 'act:download'], '-', ['Close Window', 'act:close']]; },
     View: function () {
       return [[root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], ['Next Wallpaper', 'act:wall'], '-',
-        [document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen', 'act:fullscreen']];
+        [document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen', 'act:fullscreen'], '-', ['Notification Centre', 'act:notifications']];
     },
-    Go: function () { return ['about', 'experience', 'projects', 'skills', 'notes', 'music'].map(function (id) { return [APPS[id].title, 'open:' + id]; }).concat(['-', ['Portfolio Versions', 'open:browser'], ['Terminal', 'open:terminal']]); },
+    Go: function () { return ['files', 'about', 'experience', 'projects', 'skills', 'notes', 'music'].map(function (id) { return [APPS[id].title, 'open:' + id]; }).concat(['-', ['Portfolio Versions', 'open:browser'], ['Terminal', 'open:terminal']]); },
     Window: function () {
-      var list = [['Minimise', 'act:min'], ['Zoom', 'act:zoom'], ['Close', 'act:close']];
+      var list = [['Minimise', 'act:min'], ['Zoom', 'act:zoom'], ['Close', 'act:close'], '-', ['Fill', 'act:tileFill'], ['Left Half', 'act:tileLeft'], ['Right Half', 'act:tileRight'], ['Return to Previous Size', 'act:untile'], '-', ['Mission Control', 'act:mission']];
       var open = Object.keys(wins);
       if (open.length) list.push('-');
       var top = topWindow();
       open.forEach(function (id) { list.push([(top && top.dataset.app === id ? '✓ ' : '   ') + APPS[id].title, 'open:' + id]); });
       return list;
     },
-    Help: function () { return [['Search…', 'act:spotlight'], ['Ask Sai…', 'act:sai'], ['Terminal Commands', 'open:terminal'], '-', ['Contact Sainjal', 'open:mail']]; }
+    Help: function () { return [['Search…', 'act:spotlight'], ['Keyboard Shortcuts', 'pane:Keyboard'], ['Ask Sai…', 'act:sai'], ['Terminal Commands', 'open:terminal'], '-', ['Contact Sainjal', 'open:mail']]; }
   };
   var ACTIONS = {
     theme: function () { setTheme(); }, wall: function () { setWall(); }, fullscreen: toggleFullscreen,
     spotlight: function () { openSpotlight(); }, launchpad: function () { toggleLaunchpad(true); }, sai: function () { toggleSai(true); },
     restart: function () { confirmPower('restart'); }, shutdown: function () { confirmPower('shutdown'); }, sleep: sleep,
-    lock: function () { closeOverlays(); showLock(); }, widgets: function () { setWidgets(local.get('os-widgets') === 'off'); }, close: function () { closeWin(topWindow()); }, min: function () { minimizeWin(topWindow()); },
-    zoom: function () { var w = topWindow(); if (w) w.classList.toggle('maxed'); },
+    lock: function () { closeOverlays('lock'); showLock(true); }, widgets: function () { setWidgets(local.get('os-widgets') === 'off'); }, close: function () { closeWin(topWindow()); }, min: function () { minimizeWin(topWindow()); },
+    zoom: function () { toggleZoom(topWindow()); }, mission: toggleMission, notifications: function () { toggleNC(true); },
+    tileLeft: function () { tile(topWindow(), 'left'); }, tileRight: function () { tile(topWindow(), 'right'); }, tileFill: function () { tile(topWindow(), 'fill'); }, untile: function () { untile(topWindow()); },
     download: function () { var a = el('a'); a.href = DATA.resume; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
   };
   function runCommand(cmd) {
@@ -1658,24 +1897,26 @@
   }
 
   var menuState = { open: null };
-  function showMenu(items, x, y, owner) {
+  function showMenu(items, x, y, owner, above) {
     var menu = $('#menu');
     menu.innerHTML = '';
     items.forEach(function (it) {
       if (it === '-') { menu.appendChild(el('hr')); return; }
       if (it.length === 1) { var info = el('div', 'menu-info'); info.textContent = it[0]; menu.appendChild(info); return; }
       var b = el('button'); b.setAttribute('role', 'menuitem'); b.textContent = it[0];
-      b.addEventListener('click', function () { hideMenu(); runCommand(it[1]); });
+      b.addEventListener('click', function () { hideMenu(); if (typeof it[1] === 'function') it[1](); else runCommand(it[1]); });
       menu.appendChild(b);
     });
     menu.hidden = false;
     var w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.left = Math.max(6, Math.min(x, window.innerWidth - w - 6)) + 'px';
-    menu.style.top = Math.max(32, Math.min(y, window.innerHeight - h - 6)) + 'px';
+    menu.style.top = Math.max(32, Math.min(above ? y - h : y, window.innerHeight - h - 6)) + 'px';
     menuState.open = owner;
     $$('.mb-title').forEach(function (t) { t.setAttribute('aria-expanded', String(t === owner)); });
   }
   function hideMenu() {
+    var back = $('#menu').contains(document.activeElement) && menuState.open;
+    if (back && back.focus) back.focus();
     $('#menu').hidden = true; menuState.open = null;
     $$('.mb-title').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
   }
@@ -1691,7 +1932,7 @@
       nav.appendChild(b);
     });
     $$('.mb-title').forEach(function (b) {
-      b.addEventListener('click', function (e) { e.stopPropagation(); menuState.open === b ? hideMenu() : (closeOverlays('menu'), openMenuFor(b)); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); menuState.open === b ? hideMenu() : (closeOverlays('menu'), openMenuFor(b)); if (e.detail === 0 && $('#menu button')) $('#menu button').focus(); });
       b.addEventListener('mouseenter', function () { if (menuState.open && menuState.open !== b && menuState.open.classList) openMenuFor(b); });
     });
     $('#menu').addEventListener('keydown', function (e) {
@@ -1714,10 +1955,10 @@
       cc.innerHTML =
         '<div class="cc-grid">' +
         tog('theme', dark, '◐', 'Dark Mode') + tog('dnd', prefs.dnd, '☾', 'Do Not Disturb') +
-        tog('night', prefs.nightShift, '☼', 'Night Shift') + tog('fullscreen', !!document.fullscreenElement, '⤢', 'Full Screen') +
+        tog('night', prefs.nightShift, '☼', 'Night Shift') + (canFullscreen ? tog('fullscreen', !!document.fullscreenElement, '⤢', 'Full Screen') : '') +
         '<div class="cc-tile cc-wide cc-slider"><b>Display</b><label><span aria-hidden="true">☀</span><input type="range" min="0.4" max="1" step="0.02" value="' + prefs.brightness + '" data-ccs="brightness" aria-label="Brightness"></label></div>' +
         '<div class="cc-tile cc-wide cc-slider"><b>Sound</b><label><span aria-hidden="true">♪</span><input type="range" min="0" max="1" step="0.05" value="' + music.volume + '" data-ccs="volume" aria-label="Music volume"></label></div>' +
-        tog('calm', prefs.calm, '≋', 'Reduce Motion') + tog('dockhide', prefs.dockHide, '▭', 'Hide Dock') +
+        tog('calm', prefs.calm, '≋', 'Reduce Motion') + (isMobile() ? '' : tog('dockhide', prefs.dockHide, '▭', 'Hide Dock')) +
         '<div class="cc-tile cc-wide cc-music"><span class="cc-cover" style="background:linear-gradient(135deg,' + t.color[0] + ',' + t.color[1] + ')"></span><div><b></b><small>Sainjal OS Radio</small></div>' +
         '<button class="cc-play" data-cc="play" aria-label="' + (music.playing ? 'Pause' : 'Play') + '">' + (music.playing ? '⏸' : '▶') + '</button><button class="cc-play" data-cc="next" aria-label="Next track">⏭</button></div>' +
         '<div class="cc-tile cc-wide"><b>Wallpaper</b><div class="cc-walls">' + WALLS.map(function (w) { return '<button class="wall-thumb" data-w="' + w[0] + '" data-cc="wall" aria-label="' + w[1] + ' wallpaper" aria-pressed="' + (settings.wall === w[0]) + '"></button>'; }).join('') + '</div></div>' +
@@ -1736,16 +1977,23 @@
       if (s === 'brightness') { prefs.brightness = +e.target.value; local.set('os-brightness', prefs.brightness); applyPrefs(); }
       else setVolume(+e.target.value);
     });
-    on('settings', function () { if (!cc.hidden) render(); });
-    on('music', function () { if (!cc.hidden) render(); });
-    document.addEventListener('fullscreenchange', function () { if (!cc.hidden) render(); });
+    function refresh() {
+      if (cc.hidden) return;
+      var a = document.activeElement, key = cc.contains(a) && a.dataset.cc, wall = key && a.dataset.w, top = cc.scrollTop;
+      render(); cc.scrollTop = top;
+      var again = key && $('[data-cc="' + key + '"]' + (wall ? '[data-w="' + wall + '"]' : ''), cc);
+      if (again) again.focus({ preventScroll: true });
+    }
+    on('settings', refresh); on('music', refresh);
     cc.render = render;
   }
   function toggleCC(open) {
     var cc = $('#cc');
     open = open == null ? cc.hidden : open;
     if (open) { closeOverlays('cc'); cc.render(); }
+    else if (cc.contains(document.activeElement)) $('#mb-cc').focus();
     cc.hidden = !open;
+    if (open) $('button', cc).focus();
     $('#mb-cc').setAttribute('aria-expanded', String(open));
   }
 
@@ -1753,6 +2001,7 @@
   function closeOverlays(except) {
     if (except !== 'menu') hideMenu();
     if (except !== 'cc' && !$('#cc').hidden) toggleCC(false);
+    if (except !== 'nc' && !$('#nc').hidden) toggleNC(false);
     if (except !== 'launchpad') $('#launchpad').hidden = true;
     if (except !== 'spotlight') $('#spotlight').hidden = true;
     if (except !== 'sai' && except !== undefined && sai.el && !sai.el.hidden) toggleSai(false);
@@ -1781,8 +2030,9 @@
     versions().forEach(function (v) { list.push({ label: 'Portfolio ' + v + ' — ' + (DATA.versionLabels[v] || ''), hint: 'Version', glyph: v, run: function () { location.href = '/' + v + '/'; } }); });
     return list;
   }
-  function openSpotlight() { closeOverlays('spotlight'); spot.hidden = false; spotIn.value = ''; filterSpot(); spotIn.focus(); }
-  function closeSpotlight() { spot.hidden = true; }
+  var spotBack = null;
+  function openSpotlight() { spotBack = document.activeElement; closeOverlays('spotlight'); spot.hidden = false; spotIn.value = ''; filterSpot(); spotIn.focus(); }
+  function closeSpotlight() { spot.hidden = true; if (spotBack && spotBack.isConnected) spotBack.focus({ preventScroll: true }); }
   function filterSpot() {
     var q = spotIn.value.trim().toLowerCase();
     spotItems = spotlightEntries().filter(function (e) { return !q || (e.label + ' ' + e.hint).toLowerCase().indexOf(q) !== -1; }).slice(0, 9);
@@ -1792,14 +2042,14 @@
     spotItems.forEach(function (e, i) {
       var li = el('li', '', (e.icon ? icon(e.icon) : '<span class="glyph">' + e.glyph + '</span>') + '<span></span><small>' + e.hint + '</small>');
       li.children[1].textContent = e.label;
-      li.setAttribute('role', 'option');
+      li.setAttribute('role', 'option'); li.id = 'spot-' + i;
       li.addEventListener('click', function () { runSpot(i); });
       li.addEventListener('mousemove', function () { selectSpot(i); });
       spotList.appendChild(li);
     });
     selectSpot(0);
   }
-  function selectSpot(i) { spotSel = i; $$('li', spotList).forEach(function (li, j) { li.setAttribute('aria-selected', String(i === j)); if (i === j) li.scrollIntoView({ block: 'nearest' }); }); }
+  function selectSpot(i) { spotSel = i; spotIn.setAttribute('aria-activedescendant', 'spot-' + i); $$('li', spotList).forEach(function (li, j) { li.setAttribute('aria-selected', String(i === j)); if (i === j) li.scrollIntoView({ block: 'nearest' }); }); }
   function runSpot(i) { var e = spotItems[i]; closeSpotlight(); if (e) e.run(); }
 
   /* ================= Notch: shows what's playing, Dynamic Island style ================= */
@@ -1814,11 +2064,13 @@
       $('.notch-art', notch).style.background = 'linear-gradient(135deg,' + TRACKS[music.track].color[0] + ',' + TRACKS[music.track].color[1] + ')';
       notch.setAttribute('aria-label', music.playing ? 'Now playing: ' + TRACKS[music.track].name : 'Notch');
     }
+    var running = false;
     function animate() {
-      if (music.playing) levels(5).forEach(function (v, j) { bars.children[j].style.transform = 'scaleY(' + v.toFixed(2) + ')'; });
+      running = music.playing; if (!running) return;
+      levels(5).forEach(function (v, j) { bars.children[j].style.transform = 'scaleY(' + v.toFixed(2) + ')'; });
       requestAnimationFrame(animate);
     }
-    on('music', refresh); refresh(); animate();
+    on('music', function () { refresh(); if (!running) animate(); }); refresh();
   }
 
   /* ================= System: clock, toast, boot, lock ================= */
@@ -1832,7 +2084,11 @@
   }
   function tickKeralaTime() { var t = timeStr(new Date(), 'Asia/Kolkata'); $$('[data-kerala-time]').forEach(function (n) { n.textContent = t; }); }
 
+  var notes = []; // this visit's notifications, newest first
   function toast(title, text, iconId) {
+    notes.unshift({ title: title, text: text, icon: iconId || 'about', at: new Date() });
+    notes.length = Math.min(notes.length, 20);
+    if (!$('#nc').hidden) { renderNC(); return; }
     if (prefs.dnd) return;
     var t = $('#toast');
     t.innerHTML = '<span class="toast-icon">' + icon(iconId || 'about') + '</span>' +
@@ -1843,6 +2099,27 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(hideToast, 7000);
   }
+  /* Notification Centre: opens from the clock, keeps what you missed. */
+  function renderNC() {
+    var nc = $('#nc');
+    nc.innerHTML = '<div class="nc-head"><b>Notifications</b>' + (notes.length ? '<button class="nc-clear">Clear all</button>' : '') + '</div>' +
+      (notes.length ? '' : '<p class="nc-empty">No new notifications</p>') + '<ul class="nc-list"></ul><div class="widget w-cal">' + calendarHTML() + '</div>';
+    notes.forEach(function (n) {
+      var li = el('li', '', '<span class="toast-icon">' + icon(n.icon) + '</span><span class="toast-body"><b class="toast-title"></b><span class="toast-text"></span></span><small>' + timeStr(n.at) + '</small>');
+      $('.toast-title', li).textContent = n.title; $('.toast-text', li).textContent = n.text;
+      $('.nc-list', nc).appendChild(li);
+    });
+    var clear = $('.nc-clear', nc);
+    if (clear) clear.addEventListener('click', function (e) { e.stopPropagation(); notes = []; renderNC(); });
+  }
+  function toggleNC(open) {
+    var nc = $('#nc');
+    open = open == null ? nc.hidden : open;
+    if (open) { closeOverlays('nc'); toggleSai(false); hideToast(); renderNC(); }
+    nc.hidden = !open;
+    $('#mb-clock').setAttribute('aria-expanded', String(open));
+  }
+
   function hideToast() {
     var t = $('#toast');
     if (t.hidden) return;
@@ -1859,23 +2136,26 @@
     setTimeout(function () { bootEl.hidden = true; showLock(); }, ms + 150);
   }
   var canFullscreen = !!root.requestFullscreen;
-  function showLock() {
+  var stopUnlock = function () {};
+  function showLock(resume) { // resume: the desktop is as the visitor left it
     var lock = $('#lock'), fs = $('#lock-fs');
+    stopUnlock(); $('#desktop').inert = true;
     lock.hidden = false; lock.classList.remove('leaving', 'sleeping');
     fs.checked = local.get('os-fs') === 'on';
     $('#lock-fs-row').hidden = !canFullscreen;
     $('#lock-enter').focus();
     function enter(e) {
-      if (lock.classList.contains('sleeping')) { lock.classList.remove('sleeping'); return; }
+      if (lock.classList.contains('sleeping')) { e.preventDefault(); lock.classList.remove('sleeping'); $('#lock-enter').focus(); return; }
       if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
       if (e.type === 'click' && e.target.closest('.lock-actions, .lock-fs')) return;
       if (e.type === 'keydown' && e.target.closest && e.target.closest('.lock-actions, .lock-fs')) return;
-      document.removeEventListener('keydown', enter); lock.removeEventListener('click', enter);
+      stopUnlock(); $('#desktop').inert = false;
       session.set('os-booted', '1');
       if (fs.checked && canFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(function () { /* refused: stay windowed */ });
       lock.classList.add('leaving');
-      setTimeout(function () { lock.hidden = true; welcome(true); }, motionOff() ? 0 : 330);
+      setTimeout(function () { lock.hidden = true; if (!resume) welcome(true); else if (topWindow()) takeFocus(topWindow()); }, motionOff() ? 0 : 330);
     }
+    stopUnlock = function () { document.removeEventListener('keydown', enter); lock.removeEventListener('click', enter); };
     document.addEventListener('keydown', enter); lock.addEventListener('click', enter);
   }
   function welcome(first) {
@@ -1888,7 +2168,8 @@
   function powerDown(reopen) {
     closeOverlays();
     pauseMusic();
-    session.set('os-reopen', reopen ? Object.keys(wins).join(',') : '');
+    stopUnlock();
+    if (!reopen || Object.keys(wins).length) session.set('os-reopen', reopen ? Object.keys(wins).join(',') : ''); // starting up after Shut Down must not wipe the list
     Object.keys(wins).forEach(function (id) { wins[id].remove(); delete wins[id]; });
     updateDock(); focusWin(null);
   }
@@ -1909,7 +2190,7 @@
   function sleep() {
     closeOverlays();
     var s = el('div', 'off', ''); s.id = 'sleep'; s.style.cursor = 'pointer'; document.body.appendChild(s);
-    function wake() { document.removeEventListener('keydown', wake); s.remove(); showLock(); }
+    function wake() { document.removeEventListener('keydown', wake); s.remove(); showLock(true); }
     setTimeout(function () { s.addEventListener('click', wake); document.addEventListener('keydown', wake); }, 400);
   }
   /* Mac-style "are you sure" sheet for Restart / Shut Down from the menu. */
@@ -1973,7 +2254,7 @@
       $('.w-music', w).setAttribute('aria-label', (music.playing ? 'Pause ' : 'Play ') + t.name);
     }
     on('music', musicRefresh); musicRefresh();
-    renderCalendar(); tickWidgetClock(); setInterval(tickWidgetClock, 1000);
+    $('.w-cal', w).innerHTML = calendarHTML(); tickWidgetClock(); setInterval(tickWidgetClock, 1000);
     loadWeather();
     applyWidgets();
   }
@@ -1989,13 +2270,13 @@
     $('.hand.s', w).setAttribute('transform', 'rotate(' + s * 6 + ' 50 50)');
     $('.w-local', w).textContent = timeStr(new Date());
   }
-  function renderCalendar() {
+  function calendarHTML() {
     var now = new Date(), y = now.getFullYear(), mo = now.getMonth(), first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
     var html = '<b class="w-month">' + now.toLocaleDateString(undefined, { month: 'long' }).toUpperCase() + '</b><div class="w-grid">';
     ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (d) { html += '<span class="dow">' + d + '</span>'; });
     for (var i = 0; i < first; i++) html += '<span></span>';
     for (var d = 1; d <= days; d++) html += '<span' + (d === now.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
-    $('.w-cal').innerHTML = html + '</div>';
+    return html + '</div>';
   }
   function loadWeather() {
     var box = $('.w-weather'), cached = session.get('os-weather');
@@ -2017,7 +2298,7 @@
     document.body.insertAdjacentHTML('afterbegin', DEFS);
     windowsEl = $('#windows'); dockEl = $('#dock');
     spot = $('#spotlight'); spotIn = $('#spot-in'); spotList = $('#spot-list');
-    root.style.setProperty('--accent', settings.accent);
+    paintAccent(settings.accent);
     root.setAttribute('data-wall', settings.wall);
     applyTheme(); applyPrefs();
     var fx = el('div', 'screen-fx'); fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx);
@@ -2028,24 +2309,31 @@
     $('#mb-search-icon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
     $('#mb-sai').innerHTML = '<span class="mini-orb"></span>';
     tickClock(); setInterval(tickClock, 15000);
-    window.addEventListener('resize', fitDock);
+    window.addEventListener('resize', function () { fitDock(); refitWindows(); });
+    document.addEventListener('click', function (e) {
+      if (!mission) return;
+      e.stopPropagation(); e.preventDefault(); endMission(e.target.closest('.win'));
+    }, true);
 
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-open]');
       if (opener) { openApp(opener.dataset.open); return; }
       if (!e.target.closest('#menu, .mb-title')) hideMenu();
-      if (!e.target.closest('#cc, #mb-cc') && !$('#cc').hidden) toggleCC(false);
+      var inside = function (ids) { return e.composedPath().some(function (n) { return ids.indexOf(n.id) !== -1; }); }; // the clicked button may have been redrawn already
+      if (!inside(['cc', 'mb-cc']) && !$('#cc').hidden) toggleCC(false);
+      if (!inside(['nc', 'mb-clock']) && !$('#nc').hidden) toggleNC(false);
     });
     $('#mb-cc').addEventListener('click', function () { toggleCC(); });
+    $('#mb-clock').addEventListener('click', function () { toggleNC(); });
     $('#mb-search').addEventListener('click', openSpotlight);
     $('#mb-sai').addEventListener('click', function () { toggleSai(); });
     $('#mb-fs').addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', syncFullscreenButton); syncFullscreenButton();
+    document.addEventListener('fullscreenchange', function () { syncFullscreenButton(); emit('settings'); }); syncFullscreenButton();
     $('#lock-fs').addEventListener('change', function (e) { local.set('os-fs', e.target.checked ? 'on' : 'off'); });
     $$('[data-power]').forEach(function (b) {
-      b.addEventListener('click', function () {
+      b.addEventListener('click', function (e) {
         var lock = $('#lock');
-        if (b.dataset.power === 'sleep') lock.classList.add('sleeping');
+        if (b.dataset.power === 'sleep') { e.stopPropagation(); b.blur(); lock.classList.add('sleeping'); }
         else if (b.dataset.power === 'restart') { lock.hidden = true; restart(false); }
         else shutDown(false);
       });
@@ -2062,18 +2350,24 @@
     spot.addEventListener('click', function (e) { if (e.target === spot) closeSpotlight(); });
 
     document.addEventListener('keydown', function (e) {
-      if (!$('#lock').hidden || ($('#boot') && !$('#boot').hidden)) return;
+      if (!$('#lock').hidden || !$('#off').hidden || $('#sleep') || ($('#boot') && !$('#boot').hidden)) return;
+      if ($('#power')) { if (e.key === 'Escape') $('#power').remove(); return; }
       var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); spot.hidden ? openSpotlight() : closeSpotlight(); }
       else if (e.key === '/' && !typing && spot.hidden) { e.preventDefault(); openSpotlight(); }
+      else if (e.key === 'F3' || (e.ctrlKey && e.key === 'ArrowUp')) { e.preventDefault(); toggleMission(); }
       else if (e.key === 'F4') { e.preventDefault(); toggleLaunchpad(); }
+      else if (e.altKey && e.code === 'KeyW') { e.preventDefault(); closeWin(topWindow()); }
+      else if (e.altKey && e.code === 'KeyM') { e.preventDefault(); minimizeWin(topWindow()); }
       else if (e.key === 'Escape') {
-        if (!spot.hidden) closeSpotlight();
+        if (mission) endMission();
+        else if (quick) closeQuickLook();
+        else if (!spot.hidden) closeSpotlight();
         else if (!$('#menu').hidden) hideMenu();
+        else if (!$('#nc').hidden) toggleNC(false);
         else if (!$('#cc').hidden) toggleCC(false);
         else if (!$('#launchpad').hidden) toggleLaunchpad(false);
         else if (!sai.el.hidden) toggleSai(false);
-        else closeWin(topWindow());
       }
     });
 

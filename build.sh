@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Builds _site/: each portfolio-vN branch at _site/vN/, the default version also at _site/.
+# Builds _site/: each portfolio-vN branch at _site/vN/, the default version also at _site/,
+# and a version dropdown on every page.
 set -euo pipefail
 
 default=$(tr -d '[:space:]' < default-version)
 rm -rf _site && mkdir _site
 
-for ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/portfolio-v*'); do
+versions=()
+for ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/portfolio-v*' | sort -V); do
   v=${ref#origin/portfolio-}
+  versions+=("$v")
   mkdir "_site/$v"
   git archive "$ref" | tar -x -C "_site/$v"
 done
@@ -17,4 +20,11 @@ if [ ! -d "_site/$default" ]; then
 fi
 cp -r "_site/$default/." _site/
 
-echo "Published: $(cd _site && ls -d v*/ | tr -d / | tr '\n' ' ')· default at /: $default"
+list=$(printf '"%s",' "${versions[@]}")
+{
+  echo "var PORTFOLIO_VERSIONS = [${list%,}], PORTFOLIO_DEFAULT = \"$default\";"
+  cat version-switcher.js
+} > _site/version-switcher.js
+sed -i 's#</body>#<script src="/version-switcher.js" defer></script></body>#' _site/index.html _site/v*/index.html
+
+echo "Published: ${versions[*]} · default at /: $default"

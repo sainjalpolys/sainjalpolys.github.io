@@ -472,6 +472,11 @@
       var mag = el('input'); mag.type = 'checkbox'; mag.className = 'switch'; mag.checked = settings.magnify; mag.setAttribute('aria-label', 'Magnification');
       mag.addEventListener('change', function () { setDock(null, mag.checked); });
       group('Dock', [row('Size', size), row('Magnification', mag)]);
+      var wid = el('input'); wid.type = 'checkbox'; wid.className = 'switch'; wid.checked = local.get('os-widgets') !== 'off'; wid.setAttribute('aria-label', 'Show widgets');
+      wid.addEventListener('change', function () { setWidgets(wid.checked); });
+      var fsOn = el('input'); fsOn.type = 'checkbox'; fsOn.className = 'switch'; fsOn.checked = local.get('os-fs') === 'on'; fsOn.setAttribute('aria-label', 'Open in full screen after logging in');
+      fsOn.addEventListener('change', function () { local.set('os-fs', fsOn.checked ? 'on' : 'off'); });
+      group('Desktop', [row('Show widgets', wid), row('Open in full screen after logging in', fsOn)]);
     }
     function about() {
       main.appendChild(el('div', 'about-os',
@@ -479,7 +484,7 @@
         '<dl><dt>Engineer</dt><dd>' + DATA.name + ' · ' + DATA.role + '</dd><dt>Processor</dt><dd>One brain, 50% math · 50% english</dd>' +
         '<dt>Memory</dt><dd>8+ years of enterprise backend</dd><dt>Startup disk</dt><dd>Google Cloud</dd><dt>Location</dt><dd>' + DATA.location + '</dd></dl>'));
       var reset = el('button', 'btn', 'Reset settings'); reset.addEventListener('click', resetSettings);
-      var restartBtn = el('button', 'btn', 'Restart…'); restartBtn.addEventListener('click', restart);
+      var restartBtn = el('button', 'btn', 'Restart…'); restartBtn.addEventListener('click', function () { confirmPower('restart'); });
       var r = el('div', 'row'); r.appendChild(reset); r.appendChild(restartBtn); main.appendChild(r);
     }
     show(0);
@@ -980,7 +985,7 @@
   /* ================= Menu bar menus, right-click menu, Control Centre ================= */
 
   var MENUS = {
-    system: function () { return [['About Sainjal OS', 'pane:About'], ['System Settings…', 'open:settings'], '-', ['Launchpad', 'act:launchpad'], ['Ask Sai', 'act:sai'], '-', ['Restart…', 'act:restart']]; },
+    system: function () { return [['About Sainjal OS', 'pane:About'], ['System Settings…', 'open:settings'], '-', ['Launchpad', 'act:launchpad'], ['Ask Sai', 'act:sai'], '-', ['Sleep', 'act:sleep'], ['Restart…', 'act:restart'], ['Shut Down…', 'act:shutdown'], '-', ['Lock Screen', 'act:lock']]; },
     File: function () { return [['New Message', 'open:mail'], ['Open Résumé', 'open:resume'], ['Download Résumé', 'act:download'], '-', ['Close Window', 'act:close']]; },
     View: function () {
       return [[root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], ['Next Wallpaper', 'act:wall'], '-',
@@ -1000,7 +1005,8 @@
   var ACTIONS = {
     theme: function () { setTheme(); }, wall: function () { setWall(); }, fullscreen: toggleFullscreen,
     spotlight: function () { openSpotlight(); }, launchpad: function () { toggleLaunchpad(true); }, sai: function () { toggleSai(true); },
-    restart: function () { restart(); }, close: function () { closeWin(topWindow()); }, min: function () { minimizeWin(topWindow()); },
+    restart: function () { confirmPower('restart'); }, shutdown: function () { confirmPower('shutdown'); }, sleep: sleep,
+    lock: function () { closeOverlays(); showLock(); }, widgets: function () { setWidgets(local.get('os-widgets') === 'off'); }, close: function () { closeWin(topWindow()); }, min: function () { minimizeWin(topWindow()); },
     zoom: function () { var w = topWindow(); if (w) w.classList.toggle('maxed'); },
     download: function () { var a = el('a'); a.href = DATA.resume; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
   };
@@ -1055,7 +1061,7 @@
     $('#desktop').addEventListener('contextmenu', function (e) {
       if (e.target.closest('.win, .dock, .menubar, input, textarea')) return;
       e.preventDefault(); closeOverlays('menu');
-      showMenu([['New Message', 'open:mail'], ['Open Terminal', 'open:terminal'], '-', ['Change Wallpaper…', 'pane:Wallpaper'], [root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], '-', ['Get Info', 'open:about']], e.clientX, e.clientY, 'context');
+      showMenu([['New Message', 'open:mail'], ['Open Terminal', 'open:terminal'], '-', ['Change Wallpaper…', 'pane:Wallpaper'], [root.getAttribute('data-theme') === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', 'act:theme'], [local.get('os-widgets') === 'off' ? 'Show Widgets' : 'Hide Widgets', 'act:widgets'], '-', ['Get Info', 'open:about']], e.clientX, e.clientY, 'context');
     });
   }
 
@@ -1117,7 +1123,8 @@
       { label: 'Toggle dark mode', hint: 'Action', glyph: '◐', run: function () { setTheme(); } },
       { label: 'Toggle full screen', hint: 'Action', glyph: '⤢', run: toggleFullscreen },
       { label: 'Change wallpaper', hint: 'Action', glyph: '▧', run: function () { setWall(); } },
-      { label: 'Restart', hint: 'Action', glyph: '↻', run: restart }
+      { label: 'Restart…', hint: 'Action', glyph: '↻', run: function () { confirmPower('restart'); } },
+      { label: 'Shut Down…', hint: 'Action', glyph: '⏻', run: function () { confirmPower('shutdown'); } }
     );
     versions().forEach(function (v) { list.push({ label: 'Portfolio ' + v + ' — ' + (DATA.versionLabels[v] || ''), hint: 'Version', glyph: v, run: function () { location.href = '/' + v + '/'; } }); });
     return list;
@@ -1176,7 +1183,7 @@
   function toast(title, text, iconId) {
     var t = $('#toast');
     t.innerHTML = icon(iconId || 'about') + '<div><b></b><span></span></div><small>now</small>';
-    $('b', t).textContent = title; $('span', t).textContent = text;
+    $('div b', t).textContent = title; $('div span', t).textContent = text;
     t.hidden = false;
     clearTimeout(toast.timer);
     toast.timer = setTimeout(function () { t.hidden = true; }, 7000);
@@ -1190,33 +1197,157 @@
     bootEl.hidden = false; bootEl.classList.remove('run'); void bootEl.offsetWidth; bootEl.classList.add('run');
     setTimeout(function () { bootEl.hidden = true; showLock(); }, ms + 150);
   }
+  var canFullscreen = !!root.requestFullscreen;
   function showLock() {
-    var lock = $('#lock');
-    lock.hidden = false; lock.classList.remove('leaving');
+    var lock = $('#lock'), fs = $('#lock-fs');
+    lock.hidden = false; lock.classList.remove('leaving', 'sleeping');
+    fs.checked = local.get('os-fs') === 'on';
+    $('#lock-fs-row').hidden = !canFullscreen;
     $('#lock-enter').focus();
     function enter(e) {
-      if (e && e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift')) return;
+      if (lock.classList.contains('sleeping')) { lock.classList.remove('sleeping'); return; }
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.type === 'click' && e.target.closest('.lock-actions, .lock-fs')) return;
+      if (e.type === 'keydown' && e.target.closest && e.target.closest('.lock-actions, .lock-fs')) return;
       document.removeEventListener('keydown', enter); lock.removeEventListener('click', enter);
       session.set('os-booted', '1');
+      if (fs.checked && canFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(function () { /* refused: stay windowed */ });
       lock.classList.add('leaving');
       setTimeout(function () { lock.hidden = true; welcome(true); }, reduceMotion.matches ? 0 : 330);
     }
     document.addEventListener('keydown', enter); lock.addEventListener('click', enter);
   }
   function welcome(first) {
-    if (!isMobile() && !topWindow()) openApp('about');
+    var reopen = (session.get('os-reopen') || '').split(',').filter(function (id) { return APPS[id]; });
+    session.del('os-reopen');
+    if (reopen.length) reopen.forEach(function (id) { openApp(id); });
+    else if (!isMobile() && !topWindow()) openApp('about');
     if (first) toast('Welcome aboard 👋', isMobile() ? 'Tap an app to open it, or ask Sai anything.' : 'Open apps from the dock, press Ctrl K to search, or ask Sai anything.', 'assistant');
   }
-  function restart() {
+  function powerDown(reopen) {
     closeOverlays();
     pauseMusic();
+    session.set('os-reopen', reopen ? Object.keys(wins).join(',') : '');
     Object.keys(wins).forEach(function (id) { wins[id].remove(); delete wins[id]; });
     updateDock(); focusWin(null);
+  }
+  function restart(reopen) {
+    powerDown(reopen);
     if (!$('#boot')) {
       var b = el('div', 'boot', '<div class="boot-logo">SP</div><div class="boot-bar"><span></span></div>');
       b.id = 'boot'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b);
     }
     boot(true);
+  }
+  function shutDown(reopen) {
+    powerDown(reopen);
+    if (document.fullscreenElement) document.exitFullscreen();
+    $('#lock').hidden = true;
+    $('#off').hidden = false; $('#off-btn').focus();
+  }
+  function sleep() {
+    closeOverlays();
+    var s = el('div', 'off', ''); s.id = 'sleep'; s.style.cursor = 'pointer'; document.body.appendChild(s);
+    function wake() { document.removeEventListener('keydown', wake); s.remove(); showLock(); }
+    setTimeout(function () { s.addEventListener('click', wake); document.addEventListener('keydown', wake); }, 400);
+  }
+  /* Mac-style "are you sure" sheet for Restart / Shut Down from the menu. */
+  function confirmPower(kind) {
+    closeOverlays();
+    var old = $('#power'); if (old) old.remove();
+    var verb = kind === 'restart' ? 'restart' : 'shut down';
+    var d = el('div', 'power', '<div class="power-box" role="alertdialog" aria-modal="true" aria-labelledby="power-t">' +
+      '<div class="power-logo" aria-hidden="true">SP</div><div class="power-text">' +
+      '<h2 id="power-t">Do you want to ' + verb + ' Sainjal OS now?</h2>' +
+      '<p>Your open windows will close. Nothing is lost — you can start it again whenever you like, or just put it to sleep.</p>' +
+      '<label><input type="checkbox" id="power-reopen" checked> Reopen windows when logging back in</label></div>' +
+      '<div class="power-btns"><button data-p="cancel">Cancel</button><button data-p="sleep">Sleep</button>' +
+      '<button data-p="restart"' + (kind === 'restart' ? ' class="primary"' : '') + '>Restart</button>' +
+      '<button data-p="shutdown"' + (kind !== 'restart' ? ' class="primary"' : '') + '>Shut Down</button></div></div>');
+    d.id = 'power'; document.body.appendChild(d);
+    $('.primary', d).focus();
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-p]');
+      if (!b && e.target !== d) return;
+      var reopen = $('#power-reopen', d).checked, p = b ? b.dataset.p : 'cancel';
+      d.remove();
+      ({ cancel: function () {}, sleep: sleep, restart: function () { restart(reopen); }, shutdown: function () { shutDown(reopen); } })[p]();
+    });
+    d.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); d.remove(); }
+      if (e.key === 'Tab') { var bs = $$('button, input', d), i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus(); }
+    });
+  }
+  function syncFullscreenButton() {
+    var b = $('#mb-fs'), full = !!document.fullscreenElement;
+    b.hidden = !canFullscreen;
+    b.setAttribute('aria-label', full ? 'Exit full screen' : 'Enter full screen');
+    b.innerHTML = full
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  }
+
+  /* ================= Desktop widgets: clock, weather, calendar, now playing ================= */
+
+  var WEATHER = { 0: ['☀️', 'Clear'], 1: ['🌤️', 'Mostly clear'], 2: ['⛅', 'Partly cloudy'], 3: ['☁️', 'Cloudy'], 45: ['🌫️', 'Fog'], 48: ['🌫️', 'Fog'],
+    51: ['🌦️', 'Drizzle'], 53: ['🌦️', 'Drizzle'], 55: ['🌦️', 'Drizzle'], 61: ['🌧️', 'Rain'], 63: ['🌧️', 'Rain'], 65: ['🌧️', 'Heavy rain'],
+    80: ['🌦️', 'Showers'], 81: ['🌧️', 'Showers'], 82: ['⛈️', 'Heavy showers'], 95: ['⛈️', 'Thunderstorm'], 96: ['⛈️', 'Thunderstorm'], 99: ['⛈️', 'Thunderstorm'] };
+  function buildWidgets() {
+    var w = el('aside', 'widgets'); w.id = 'widgets'; w.setAttribute('aria-label', 'Widgets');
+    w.innerHTML =
+      '<div class="widget w-clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="face"/>' +
+      Array.apply(null, Array(12)).map(function (_, i) { return '<line x1="50" y1="9" x2="50" y2="' + (i % 3 ? 13 : 16) + '" transform="rotate(' + i * 30 + ' 50 50)" class="tick"/>'; }).join('') +
+      '<line x1="50" y1="50" x2="50" y2="28" class="hand h"/><line x1="50" y1="50" x2="50" y2="17" class="hand m"/><line x1="50" y1="56" x2="50" y2="14" class="hand s"/><circle cx="50" cy="50" r="2.5" class="pin"/></svg>' +
+      '<div><b>Kerala</b><span data-kerala-time></span><small>Your time <span class="w-local"></span></small></div></div>' +
+      '<div class="widget w-weather"><b>Kochi</b><span class="w-temp">—°</span><span class="w-cond">Loading weather…</span><small>Where Sainjal is based</small></div>' +
+      '<div class="widget w-cal"></div>' +
+      '<button class="widget w-music"><span class="w-cover"></span><span class="w-mtext"><b></b><small>Sainjal OS Radio</small></span><span class="w-play" aria-hidden="true"></span></button>';
+    $('#desktop').insertBefore(w, $('#windows'));
+    $('.w-music', w).addEventListener('click', function () { toggleMusic(); });
+    function musicRefresh() {
+      var t = TRACKS[music.track];
+      $('.w-cover', w).style.background = 'linear-gradient(135deg,' + t.color[0] + ',' + t.color[1] + ')';
+      $('.w-mtext b', w).textContent = t.name;
+      $('.w-play', w).textContent = music.playing ? '⏸' : '▶';
+      $('.w-music', w).setAttribute('aria-label', (music.playing ? 'Pause ' : 'Play ') + t.name);
+    }
+    on('music', musicRefresh); musicRefresh();
+    renderCalendar(); tickWidgetClock(); setInterval(tickWidgetClock, 1000);
+    loadWeather();
+    applyWidgets();
+  }
+  function applyWidgets() { var w = $('#widgets'); if (w) w.hidden = local.get('os-widgets') === 'off'; }
+  function setWidgets(show) { local.set('os-widgets', show ? 'on' : 'off'); applyWidgets(); emit('settings'); }
+  function tickWidgetClock() {
+    var w = $('#widgets'); if (!w || w.hidden) return;
+    var k;
+    try { k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })); } catch (e) { k = new Date(); }
+    var h = k.getHours() % 12, m = k.getMinutes(), s = k.getSeconds();
+    $('.hand.h', w).setAttribute('transform', 'rotate(' + (h * 30 + m / 2) + ' 50 50)');
+    $('.hand.m', w).setAttribute('transform', 'rotate(' + (m * 6 + s / 10) + ' 50 50)');
+    $('.hand.s', w).setAttribute('transform', 'rotate(' + s * 6 + ' 50 50)');
+    $('.w-local', w).textContent = timeStr(new Date());
+  }
+  function renderCalendar() {
+    var now = new Date(), y = now.getFullYear(), mo = now.getMonth(), first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+    var html = '<b class="w-month">' + now.toLocaleDateString(undefined, { month: 'long' }).toUpperCase() + '</b><div class="w-grid">';
+    ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (d) { html += '<span class="dow">' + d + '</span>'; });
+    for (var i = 0; i < first; i++) html += '<span></span>';
+    for (var d = 1; d <= days; d++) html += '<span' + (d === now.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
+    $('.w-cal').innerHTML = html + '</div>';
+  }
+  function loadWeather() {
+    var box = $('.w-weather'), cached = session.get('os-weather');
+    function show(c) {
+      var info = WEATHER[c.weather_code] || ['🌡️', 'Weather'];
+      $('.w-temp', box).textContent = Math.round(c.temperature_2m) + '°';
+      $('.w-cond', box).textContent = info[0] + ' ' + info[1];
+    }
+    if (cached) { try { show(JSON.parse(cached)); return; } catch (e) { /* refetch */ } }
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=9.98&longitude=76.28&current=temperature_2m,weather_code&timezone=Asia%2FKolkata')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { session.set('os-weather', JSON.stringify(j.current)); show(j.current); })
+      .catch(function () { $('.w-cond', box).textContent = '🌴 Tropical, as always'; });
   }
 
   /* ================= Wiring ================= */
@@ -1242,15 +1373,22 @@
       if (!e.target.closest('#menu, .mb-title')) hideMenu();
       if (!e.target.closest('#cc, #mb-cc') && !$('#cc').hidden) toggleCC(false);
     });
-    $('#mb-logo').addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (menuState.open === e.currentTarget) return hideMenu();
-      closeOverlays('menu'); var r = e.currentTarget.getBoundingClientRect(); showMenu(MENUS.system(), r.left, r.bottom + 4, e.currentTarget);
-    });
-    $('#mb-logo').addEventListener('mouseenter', function (e) { if (menuState.open && menuState.open !== e.currentTarget && menuState.open.classList) { var r = e.currentTarget.getBoundingClientRect(); showMenu(MENUS.system(), r.left, r.bottom + 4, e.currentTarget); } });
     $('#mb-cc').addEventListener('click', function () { toggleCC(); });
     $('#mb-search').addEventListener('click', openSpotlight);
     $('#mb-sai').addEventListener('click', function () { toggleSai(); });
+    $('#mb-fs').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFullscreenButton); syncFullscreenButton();
+    $('#lock-fs').addEventListener('change', function (e) { local.set('os-fs', e.target.checked ? 'on' : 'off'); });
+    $$('[data-power]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var lock = $('#lock');
+        if (b.dataset.power === 'sleep') lock.classList.add('sleeping');
+        else if (b.dataset.power === 'restart') { lock.hidden = true; restart(false); }
+        else shutDown(false);
+      });
+    });
+    $('#off-btn').addEventListener('click', function () { $('#off').hidden = true; restart(true); });
+    buildWidgets();
 
     spotIn.addEventListener('input', filterSpot);
     spotIn.addEventListener('keydown', function (e) {

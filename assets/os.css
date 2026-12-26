@@ -162,7 +162,12 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border-radius: 4px; background: 
 .mb-right { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .mb-icon svg { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .mb-icon svg .fill { fill: currentColor; stroke: none; }
-.mb-status { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.mb-status { display: flex; align-items: center; gap: 1px; }
+.mb-status button { display: flex; align-items: center; gap: 5px; height: 22px; }
+.mb-pct { font-size: 12px; font-variant-numeric: tabular-nums; }
+.bolt { fill: #fff; stroke: rgba(0, 0, 0, 0.65); stroke-width: 0.9; stroke-linejoin: round; paint-order: stroke; }
+.menu-info { padding: 4px 12px; color: var(--fg-dim); }
+.menu-info:first-child { color: var(--fg); font-weight: 600; }
 .mb-status svg { height: 13px; width: auto; display: block; }
 .mb-clock { padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mini-orb { display: block; width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from 0deg, #ff8ad8, #a35bff, #2f7bff, #00d4ff, #ff8ad8); animation: spin 6s linear infinite; }

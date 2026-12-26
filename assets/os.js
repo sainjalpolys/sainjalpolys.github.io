@@ -971,6 +971,7 @@
         '<p><b>Saved in your browser only:</b> your settings — theme, wallpaper, dock and these preferences. Nothing is sent to a server, and there are no cookies, trackers or analytics.</p>' +
         '<p><b>Weather:</b> the widget asks Open-Meteo for Kochi’s weather. No information about you is included.</p>' +
         '<p><b>Microphone:</b> only used when you press the mic button in Sai, and only for that question. Speech recognition is handled by your browser.</p>' +
+        '<p><b>Battery and network:</b> the menu bar shows your device’s own battery and connection status, where your browser allows it. It is never stored or sent.</p>' +
         '<p><b>Contact form:</b> opens your own email app; this site never sees your message.</p>'));
       var clear = el('button', 'btn', 'Clear saved data'); clear.addEventListener('click', clearSiteData);
       group('', [row('Remove everything this site saved', clear)]);
@@ -1566,7 +1567,64 @@
 
   /* ================= Menu bar menus, right-click menu, Control Centre ================= */
 
+  /* Real device status. Battery: Chromium browsers only, so the icon stays hidden elsewhere.
+     Network: online/offline everywhere; the speed estimate is Chromium only. */
+  var battery = null;
+  function duration(sec) { var m = Math.max(1, Math.round(sec / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 + ' min' : ''); }
+  function batteryInfo() {
+    var pct = Math.round(battery.level * 100), list = [['Battery: ' + pct + '%'], ['Power source: ' + (battery.charging ? 'Power adapter' : 'Battery')]];
+    if (battery.charging && pct === 100) list.push(['Fully charged']);
+    else if (battery.charging && isFinite(battery.chargingTime) && battery.chargingTime > 0) list.push([duration(battery.chargingTime) + ' until full']);
+    else if (!battery.charging && isFinite(battery.dischargingTime)) list.push([duration(battery.dischargingTime) + ' remaining']);
+    return list;
+  }
+  function networkInfo() {
+    var c = navigator.connection, list = [[navigator.onLine ? 'Online' : 'Offline']];
+    if (navigator.onLine && c) {
+      if (c.type === 'wifi' || c.type === 'cellular' || c.type === 'ethernet') list.push(['Connection: ' + { wifi: 'Wi-Fi', cellular: 'Mobile data', ethernet: 'Ethernet' }[c.type]]);
+      if (c.downlink) list.push(['Speed: about ' + (c.downlink >= 10 ? '10 Mbps or more' : c.downlink + ' Mbps')]);
+      if (c.rtt) list.push(['Response time: about ' + c.rtt + ' ms']);
+      if (c.saveData) list.push(['Data Saver is on']);
+    }
+    return list;
+  }
+  function networkBars() {
+    var c = navigator.connection;
+    if (!navigator.onLine) return 0;
+    if (!c || !c.effectiveType) return 3;
+    return { 'slow-2g': 1, '2g': 1, '3g': 2 }[c.effectiveType] || 3;
+  }
+  function paintStatus(btn, svg, info) {
+    btn.innerHTML = svg;
+    btn.setAttribute('aria-label', info.map(function (l) { return l[0]; }).join(', '));
+    if (menuState.open === btn) openMenuFor(btn);
+  }
+  function paintBattery() {
+    var pct = Math.round(battery.level * 100), low = pct <= 20 && !battery.charging;
+    paintStatus($('#mb-battery'), '<span class="mb-pct">' + pct + '%</span><svg viewBox="0 0 28 14" aria-hidden="true"><rect x="1" y="2" width="22" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5"/>' +
+      '<rect x="3" y="4" width="' + (18 * battery.level).toFixed(1) + '" height="6" rx="1.5" fill="' + (low ? '#ff453a' : battery.charging ? '#30d158' : 'currentColor') + '"/><path d="M25 5.5v3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>' +
+      (battery.charging ? '<path class="bolt" d="M13.2 1.2L8.4 7.8h3.2l-.8 5 4.8-6.6h-3.2z"/>' : '') + '</svg>', batteryInfo());
+  }
+  function paintNetwork() {
+    var bars = networkBars(), o = function (n) { return bars >= n ? 1 : 0.28; };
+    paintStatus($('#mb-net'), '<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M10 13.2L7.6 10.4a3.6 3.6 0 0 1 4.8 0z" fill="currentColor" opacity="' + o(1) + '"/>' +
+      '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5.2 7.8a7 7 0 0 1 9.6 0" opacity="' + o(2) + '"/><path d="M2.2 4.6a11.4 11.4 0 0 1 15.6 0" opacity="' + o(3) + '"/>' +
+      (bars ? '' : '<path d="M3.5 1.2l13 11.6" stroke="#ff453a"/>') + '</g></svg>', networkInfo());
+  }
+  function buildStatus() {
+    paintNetwork();
+    window.addEventListener('online', function () { paintNetwork(); toast('Back online', 'Your connection is working again.', 'settings'); });
+    window.addEventListener('offline', function () { paintNetwork(); toast('You’re offline', 'The desktop still works. Weather and the other versions need a connection.', 'settings'); });
+    if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', paintNetwork);
+    if (!navigator.getBattery) return;
+    navigator.getBattery().then(function (b) {
+      battery = b; $('#mb-battery').hidden = false; paintBattery();
+      ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(function (e) { b.addEventListener(e, paintBattery); });
+    }).catch(function () { /* blocked by the browser: the icon stays hidden */ });
+  }
+
   var MENUS = {
+    battery: batteryInfo, network: networkInfo,
     system: function () { return [['About Sainjal OS', 'pane:About'], ['System Settings…', 'open:settings'], '-', ['Launchpad', 'act:launchpad'], ['Ask Sai', 'act:sai'], '-', ['Sleep', 'act:sleep'], ['Restart…', 'act:restart'], ['Shut Down…', 'act:shutdown'], '-', ['Lock Screen', 'act:lock']]; },
     File: function () { return [['New Message', 'open:mail'], ['Open Résumé', 'open:resume'], ['Download Résumé', 'act:download'], '-', ['Close Window', 'act:close']]; },
     View: function () {
@@ -1605,6 +1663,7 @@
     menu.innerHTML = '';
     items.forEach(function (it) {
       if (it === '-') { menu.appendChild(el('hr')); return; }
+      if (it.length === 1) { var info = el('div', 'menu-info'); info.textContent = it[0]; menu.appendChild(info); return; }
       var b = el('button'); b.setAttribute('role', 'menuitem'); b.textContent = it[0];
       b.addEventListener('click', function () { hideMenu(); runCommand(it[1]); });
       menu.appendChild(b);
@@ -1965,7 +2024,7 @@
     var zone = el('div', 'dock-zone'); zone.setAttribute('aria-hidden', 'true'); $('#desktop').insertBefore(zone, dockEl);
     lightQuery.addEventListener('change', function () { if (settings.theme === 'auto') applyTheme(); });
 
-    buildDock(); fitDock(); buildIcons(); buildLaunchpad(); buildMenus(); buildControlCentre(); buildSai(); buildNotch();
+    buildDock(); fitDock(); buildIcons(); buildLaunchpad(); buildMenus(); buildControlCentre(); buildSai(); buildNotch(); buildStatus();
     $('#mb-search-icon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
     $('#mb-sai').innerHTML = '<span class="mini-orb"></span>';
     tickClock(); setInterval(tickClock, 15000);

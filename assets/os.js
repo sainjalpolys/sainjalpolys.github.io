@@ -414,7 +414,7 @@
           '<p class="meta">From master data to invoice:</p>' + chips(DATA.chain.map(function (c, i) { return (i + 1) + ' · ' + c; }), 'accent');
       } },
       { title: 'Now', sub: 'What I’m up to', html: function () {
-        return '<p>Solution Architect at Rappit, designing the cloud-native OMEGA logistics platform on Google Cloud — currently the cost calculation and route optimisation engine for multi-leg container moves.</p><p>On the side: exploring where GenAI and LLM agents fit inside dependable enterprise systems.</p>';
+        return '<p>Solution Architect at Rappit, designing a cloud-native logistics platform on Google Cloud — currently the cost calculation and route optimisation engine for multi-leg container moves.</p><p>On the side: exploring where GenAI and LLM agents fit inside dependable enterprise systems.</p>';
       } }
     ];
     body.innerHTML = '<div class="split"><nav class="side" aria-label="Notes"><h3>Notes</h3></nav><article class="main note" aria-live="polite"></article></div>';
@@ -920,7 +920,7 @@
   function stopListening() { if (sai.rec && sai.listening) sai.rec.stop(); }
   function buildSai() {
     sai.el = $('#sai'); sai.log = $('#sai-log'); sai.input = $('#sai-in');
-    var suggestions = ['Who is Sainjal?', 'What’s the tech stack?', 'Tell me about OMEGA', 'Play some music', 'How do I get in touch?', 'Dark mode'];
+    var suggestions = ['Who is Sainjal?', 'What’s the tech stack?', 'What’s the current project?', 'Play some music', 'How do I get in touch?', 'Dark mode'];
     suggestions.forEach(function (s) {
       var b = el('button', 'sai-chip'); b.textContent = s;
       b.addEventListener('click', function () { saiAsk(s, false); });

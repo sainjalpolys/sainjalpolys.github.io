@@ -183,7 +183,8 @@
 
   /* ================= Settings (appearance, accent, wallpaper, dock) ================= */
 
-  var WALLS = [['harbour', 'Harbour'], ['interchange', 'Interchange'], ['dusk', 'Dusk']];
+  var WALLS = [['harbour', 'Harbour · 4K'], ['interchange', 'Interchange · 4K'], ['circuit', 'Circuit · 4K'], ['structure', 'Structure · 4K'], ['containers', 'Containers'],
+    ['night-port', 'Night Port'], ['tide', 'Tide'], ['dunes', 'Dunes'], ['dusk', 'Dusk']];
   var ACCENTS = [['#0a84ff', 'Blue'], ['#bf5af2', 'Purple'], ['#ff375f', 'Pink'], ['#ff453a', 'Red'], ['#ff9f0a', 'Orange'], ['#30d158', 'Green'], ['#8e8e93', 'Graphite']];
   var settings = {
     theme: local.get('os-theme') || 'auto',

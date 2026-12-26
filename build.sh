@@ -27,4 +27,10 @@ list=$(printf '"%s",' "${versions[@]}")
 } > _site/version-switcher.js
 sed -i 's#</body>#<script src="/version-switcher.js" defer></script></body>#' _site/index.html _site/v*/index.html
 
+# Browsers keep each file for 10 minutes on its own, so a new page could meet an old stylesheet or script.
+# Stamping every local .css/.js link with this deploy keeps them together.
+stamp=${GITHUB_RUN_ID:-$(date +%s)}
+find _site -name '*.html' -exec sed -i -E \
+  's#(href|src)="((/|\.\./)?[A-Za-z0-9_][A-Za-z0-9_./-]*\.(css|js))"#\1="\2?v='"$stamp"'"#g' {} +
+
 echo "Published: ${versions[*]} · default at /: $default"

@@ -88,17 +88,21 @@
   <section class="sai" id="sai" role="dialog" aria-label="Sai assistant" hidden>
     <header class="sai-head">
       <span class="orb" aria-hidden="true"></span>
-      <div><b>Sai</b><small>Ask me about Sainjal</small></div>
+      <div><b>Sai</b><small id="sai-status">Ask me about Sainjal</small></div>
       <button class="sai-close" id="sai-close" aria-label="Close assistant">×</button>
     </header>
     <div class="sai-log" id="sai-log" role="log" aria-live="polite">
-      <div class="bubble sai">Hi, I’m Sai. Ask me anything about Sainjal’s work — or tap a suggestion. You can also talk to me.</div>
+      <div class="bubble bot">Hi, I’m Sai. Ask me about Sainjal’s work, skills or experience, or pick a question below.</div>
+      <div class="bubble bot typing" id="sai-typing" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div class="sai-chips" id="sai-chips"></div>
     <form class="sai-form" id="sai-form">
       <input id="sai-in" autocomplete="off" placeholder="Ask Sai…" aria-label="Ask Sai" maxlength="200">
-      <button type="button" class="sai-mic" id="sai-mic" aria-label="Speak to Sai">
+      <button type="button" class="sai-btn" id="sai-mic" aria-label="Speak to Sai">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button class="sai-btn send" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
       </button>
     </form>
   </section>
@@ -118,6 +122,7 @@
         <span>Click or press Enter to log in</span>
         <span class="lock-arrow" aria-hidden="true">→</span>
       </button>
+      <a class="lock-quick" href="quick/">In a hurry? See everything on one page</a>
       <label class="lock-fs" id="lock-fs-row"><input type="checkbox" class="switch" id="lock-fs"> Open in full screen</label>
     </div>
     <div class="lock-actions">
@@ -135,7 +140,7 @@
     <div class="plain">
       <h1>Sainjal Poly — Solution Architect</h1>
       <p>8+ years building distributed, event-driven systems for global logistics in Java and Spring Boot on Google Cloud.</p>
-      <p>This version of the portfolio needs JavaScript. You can read the <a href="attachments/Sainjal_Poly_Resume.pdf">résumé (PDF)</a>
+      <p>This version of the portfolio needs JavaScript. You can read the <a href="quick/">one-page view</a>, the <a href="attachments/Sainjal_Poly_Resume.pdf">résumé (PDF)</a>
         or email <a href="mailto:sainjalpoly123@gmail.com">sainjalpoly123@gmail.com</a>.</p>
     </div>
   </noscript>
